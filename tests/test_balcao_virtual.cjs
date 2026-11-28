@@ -25,7 +25,7 @@ test('Opening rules are preserved in copyable text',()=>{
 });
 test('Pages retain main calculator and load Balcao page',()=>{
  for(const file of [html,template]){
-  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=1','assets/balcao-virtual.css?v=1'])assert.ok(file.includes(part),part);
+  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=2','assets/balcao-virtual.css?v=1'])assert.ok(file.includes(part),part);
   assert.ok(file.includes('function renderCalendar()'));
   assert.ok(file.includes('rafEmbeddedBase'));
  }
