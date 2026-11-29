@@ -41,3 +41,7 @@ assert len(base64.b64decode(seed['salt']))==16 and len(base64.b64decode(seed['iv
 assert len(base64.b64decode(seed['cipher']))==1715
 assert 'password' not in seed and 'people' not in seed
 print('22 explanatory records and encrypted historical envelope validated.')
+
+assert 'remember-label' in html and 'indexedDB.open(rememberDB,1)' in js
+assert 'generateKey({name:' in js and 'deviceClear()' in js
+print('Opt-in device access and manual lock configured.')
