@@ -38,7 +38,7 @@ import base64
 seed=json.loads((root/'assets/base-protegida.js').read_text().split('window.RAF_SEED = ',1)[1].strip().rstrip(';'))
 assert set(seed)=={'version','compression','salt','iv','cipher'}
 assert len(base64.b64decode(seed['salt']))==16 and len(base64.b64decode(seed['iv']))==12
-assert len(base64.b64decode(seed['cipher']))==1715
+assert len(base64.b64decode(seed['cipher']))==1867
 assert 'password' not in seed and 'people' not in seed
 print('22 explanatory records and encrypted historical envelope validated.')
 
@@ -53,7 +53,7 @@ for path in extra:
  assert (root/'assets/recuperadas'/path).read_bytes()[:4]==b'RIFF'
 legal=json.loads((root/'assets/fundamentacao.js').read_text().split('window.RAF_LEGAL = ',1)[1].strip().rstrip(';'))
 assert set(legal['roles'])=={x['id'] for x in art}
-assert len(legal['topics'])==34
+assert len(legal['topics'])==35
 for ids in legal['roles'].values():
  assert ids and all(t in legal['topics'] for t in ids)
 for topic in legal['topics'].values():
@@ -62,4 +62,4 @@ for pattern,ids in legal['rules']:
  re.compile(pattern)
  assert all(t in legal['topics'] for t in ids)
 assert all(x['url'].startswith('https://') for x in legal['laws'].values())
-print('36 recovered images; 34 legal topics; 22 functional records; no private task list published.')
+print('36 recovered images; 35 legal topics; 22 functional records; no private task list published.')
