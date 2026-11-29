@@ -9,7 +9,7 @@ class Check(HTMLParser):
  def handle_starttag(self,tag,attrs):
   a=dict(attrs)
   if 'id' in a:self.ids.append(a['id'])
-  if tag=='script': assert a.get('src') in ('app.js','assets/catalog.js')
+  if tag=='script': assert a.get('src') in ('app.js','assets/catalog.js','assets/conteudo.js','assets/base-protegida.js')
 p=Check();p.feed(html)
 assert len(p.ids)==len(set(p.ids))
 assert set(re.findall(r"\$\('([^']+)'\)",js))<=set(p.ids)
@@ -30,3 +30,14 @@ for x in art:
  assert set(x)=={'id','title','group','path'}
  assert (root/x['path']).read_bytes()[:4]==b'RIFF'
 print('22 generic images validated; no personnel dataset published.')
+
+public=json.loads((root/'assets/conteudo.js').read_text().split('window.RAF_CONTENT = ',1)[1].strip().rstrip(';'))
+assert set(public)=={x['id'] for x in art}
+assert all(len(v)==3 and len(v[2])==3 for v in public.values())
+import base64
+seed=json.loads((root/'assets/base-protegida.js').read_text().split('window.RAF_SEED = ',1)[1].strip().rstrip(';'))
+assert set(seed)=={'version','compression','salt','iv','cipher'}
+assert len(base64.b64decode(seed['salt']))==16 and len(base64.b64decode(seed['iv']))==12
+assert len(base64.b64decode(seed['cipher']))==1715
+assert 'password' not in seed and 'people' not in seed
+print('22 explanatory records and encrypted historical envelope validated.')

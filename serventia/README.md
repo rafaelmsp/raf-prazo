@@ -3,3 +3,7 @@ Código público sem nomes, tarefas ou imagens internas. Importar o JSON privado
 
 ## UX premium
 22 arquivos WebP genéricos em assets/ (15 personagens, 7 etapas), com manifesto público sem nomes nem vínculos funcionais. A galeria visual funciona antes de importar a base. Após importação, os mesmos arquivos são associados por ID estável, com fallback para a imagem do JSON. Textos, tarefas e responsáveis permanecem na base local. O mapa possui modo compacto, escala e tela cheia. Não publicar a base JSON privada nem arquivos de referência que contenham informações internas.
+
+
+## Conteúdo e base histórica protegida
+Os 22 textos de `assets/conteudo.js` são descrições gerais ilustrativas, não rotinas oficiais. `assets/base-protegida.js` contém somente o envelope AES-256-GCM de um snapshot histórico comprimido (gzip), derivação PBKDF2-SHA256 600.000 iterações e chave aleatória de alta entropia entregue privadamente ao solicitante. A chave nunca é inserida no repositório, nos testes ou no armazenamento automático. O snapshot não é um serviço de autenticação nem uma base compartilhada editável; quem possui a chave consegue ler o snapshot, e cópias antigas do ciphertext podem continuar acessíveis. Não inserir dados processuais, documentos ou credenciais. Em caso de exposição da chave, não tratar sua substituição como revogação de cópias anteriores. Edições locais podem ser guardadas com uma senha própria ou exportadas privadamente. Para uso institucional com revogação e sincronização, é necessário backend com autenticação e autorização.
