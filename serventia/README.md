@@ -10,3 +10,6 @@ Os 22 textos de `assets/conteudo.js` são descrições gerais ilustrativas, não
 
 ## Acesso lembrado no dispositivo
 Opção voluntária e desmarcada inicialmente. O snapshot aberto é cifrado por AES-GCM com uma chave não exportável do Web Crypto, armazenada com o ciphertext no IndexedDB deste perfil de navegador. A chave privada original não é persistida. A mesma origem pode usar a chave local; isto não protege contra acesso ao perfil do navegador, scripts maliciosos da origem ou comprometimento do dispositivo. Não usar em computadores compartilhados. Bloquear acesso apaga o snapshot lembrado e avisa outras abas; a cópia protegida por senha permanece separada. O armazenamento lembrado não salva automaticamente edições posteriores; salvar/exportar em Administração. Acesso sem senha após reiniciar depende do suporte e retenção de IndexedDB. Não é autenticação institucional nem sincronização.
+
+## Mapa versus fluxo
+O mapa apresenta áreas e ramificações de atribuições, sem setas sequenciais entre áreas. Sem desbloqueio, mostra atividades gerais ilustrativas, sem inventar responsáveis. O fluxo apresenta um diagrama distinto, com setas e decisões condicionais de recurso e execução; seus nós abrem os detalhes correspondentes (gerais ou privados conforme a sessão). É representação esquemática, não instrução operacional.
