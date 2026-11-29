@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), key='raf-serventia.v1.encrypted', enc=new TextEncoder(), dec=new TextDecoder();
-let data=null, view='catalog', compact=false, zoom=1, remembered=false, generation=0;
+let data=null, view='catalog', compact=false, zoom=0, remembered=false, generation=0;
 const rememberDB='raf-serventia-device-v1', lockSignal='raf-serventia.v1.lock-signal';
 const artwork=Array.isArray(window.RAF_ART)?window.RAF_ART:[];
 const artFor=(id,group,fallback)=>artwork.find(a=>a.id===id&&a.group===group)?.path||fallback;
