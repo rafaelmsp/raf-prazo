@@ -1,7 +1,7 @@
 name: RAF Serventia - testes isolados
 on:
   push:
-    branches: ['feat/raf-serventia-isolado', main]
+    branches: ['feat/raf-serventia-isolado', 'feat/raf-serventia-ux-premium', main]
     paths: ['serventia/**', '.github/workflows/testar-raf-serventia.yml']
   pull_request:
     paths: ['serventia/**', '.github/workflows/testar-raf-serventia.yml']
