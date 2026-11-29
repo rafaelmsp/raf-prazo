@@ -1,0 +1,12 @@
+'use strict';
+// Demonstrations only; no restricted manual contents or local operational directions.
+(function(){
+const specs=[
+['O-01','Auditoria documental (exemplo)','documentos, entrada e triagem','A documentação necessária está disponível?','Foi identificada alguma pendência?','Documentação disponível para conferência; consulte a rotina autorizada.','Há pendência ou informação insuficiente; conferir a documentação e a supervisão.'],
+['P-01','Petição de acordo (exemplo)','acordo, audiência, homologação','A petição e as manifestações das partes foram identificadas?','A situação da audiência foi conferida?','Consultar o modelo aplicável e a rotina vigente, sem presumir retirada de pauta.','Conferir documentação, representação e situação da audiência.'],
+['P-02','AR negativo (exemplo)','AR, citação, devolução, mandado','O retorno postal e seu motivo foram identificados?','Há audiência designada?','Conferir o efeito do retorno na pauta e a orientação competente.','Conferir o histórico e o próximo ato autorizado; não presumir validade ou nulidade.'],
+['O-02','Tutela de urgência (exemplo)','tutela, urgência, decisão','O pedido de tutela foi identificado?','Já existe decisão sobre o pedido?','Conferir o comando judicial e a providência autorizada.','Consultar a supervisão sobre o pedido não apreciado; não presumir destino.']];
+const fichas=specs.map(([id,t,k,q1,q2])=>({id,pagina_fisica:1,titulo_inventario:t,ponto_revisao_editorial:k,regra_ativa:false,etapas:['Identificar a ocorrência e conferir os autos autorizados','Verificar as informações relevantes','Consultar a fonte vigente e a supervisão'],checklist:[q1,q2,'Fonte vigente e orientação confirmadas?'],ressalvas:'Demonstração genérica, não extraída do manual. Não autoriza ato no PJe.'}));
+const arvores_rascunho=specs.map(([id,t,k,q1,q2,y,n])=>({id:'demo-'+id,ativo:false,fontes:[id],inicio:'q1',nos:{q1:{pergunta:q1,sim:'q2',nao:'revisar',nao_sei:'revisar'},q2:{pergunta:q2,sim:'sim',nao:'nao',nao_sei:'revisar'}},terminais:{sim:{resultado:y,status:'consulta_ou_revisao',acao_automatica:false},nao:{resultado:n,status:'consulta_ou_revisao',acao_automatica:false},revisar:{resultado:'Interrompa a orientação e consulte o responsável pela revisão.',status:'revisao',acao_automatica:false}}}));
+window.RAFProcedureDemo={schema_version:1,fonte:{edicao:'Demonstração pública',paginas:1},fichas,arvores_rascunho,pontos_abertos:[]};
+})();
