@@ -66,7 +66,7 @@ print('36 recovered images; 35 legal topics; 22 functional records; no private t
 
 # Recovered roadmap glyphs (seven tiles from the original reference art).
 sprite=(root/'assets/recuperadas/roadmap-sprite.png').read_bytes()
-assert sprite[:8]==b'\\x89PNG\\r\\n\\x1a\\n'
+assert sprite[:8]==bytes.fromhex('89504e470d0a1a0a')
 import struct
 assert struct.unpack('>II',sprite[16:24])==(32,224)
 assert 'premiumRoadmap()' in js and 'premiumShortcuts()' in js
