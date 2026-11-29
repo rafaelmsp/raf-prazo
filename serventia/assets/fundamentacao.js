@@ -978,7 +978,7 @@ window.RAF_LEGAL = {
       ]
     ],
     [
-      "\\bmnd\\b|mandad",
+      "\\bmnd\\b|mandad|\\bmanda\\.",
       [
         "mandados"
       ]
