@@ -21,3 +21,6 @@ O mapa apresenta áreas e ramificações de atribuições, com setas visuais ent
 
 ## Premium visual (v71)
 Recomposição dinâmica do mosaico original: cabeçalho, cinco atalhos, cartões de equipe e áreas, fluxo numerado e biblioteca com filtros de fonte e classificação. Sete símbolos adicionais foram recortados da arte original de roadmap em um sprite de 32×224 px; as imagens de referência com títulos ou dados fixos permanecem apenas como referência visual. O mapa privado, o arquivo criptografado, a legislação e as operações do sistema não foram alterados. Os controles e o conteúdo continuam em HTML, sem imagens com texto operacional fixo.
+
+## Navegação mobile (v72)
+Até 800 px, menu retrátil com indicação da tela atual, sete opções, alvos táteis de pelo menos 44 px e fechamento após navegação, toque externo, Escape ou mudança de largura. A navegação desktop continua em linha; mapa, fluxo e base protegida não foram modificados.
