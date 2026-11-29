@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check serventia/app.js
+      - run: node --check serventia/assets/fundamentacao.js
       - run: python3 serventia/test_static.py
       - uses: actions/setup-python@v5
         with:

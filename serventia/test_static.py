@@ -9,7 +9,7 @@ class Check(HTMLParser):
  def handle_starttag(self,tag,attrs):
   a=dict(attrs)
   if 'id' in a:self.ids.append(a['id'])
-  if tag=='script': assert a.get('src','').split('?')[0] in ('app.js','assets/catalog.js','assets/conteudo.js','assets/base-protegida.js')
+  if tag=='script': assert a.get('src','').split('?')[0] in ('app.js','assets/catalog.js','assets/conteudo.js','assets/base-protegida.js','assets/fundamentacao.js')
 p=Check();p.feed(html)
 assert len(p.ids)==len(set(p.ids))
 assert set(re.findall(r"\$\('([^']+)'\)",js))<=set(p.ids)
@@ -45,3 +45,21 @@ print('22 explanatory records and encrypted historical envelope validated.')
 assert 'remember-label' in html and 'indexedDB.open(rememberDB,1)' in js
 assert 'generateKey({name:' in js and 'deviceClear()' in js
 print('Opt-in device access and manual lock configured.')
+
+# Generic asset recovery and legal catalogue consistency.
+extra=json.loads((root/'assets/recuperadas/manifesto.json').read_text())['files']
+assert len(extra)==36 and len(set(extra))==36
+for path in extra:
+ assert (root/'assets/recuperadas'/path).read_bytes()[:4]==b'RIFF'
+legal=json.loads((root/'assets/fundamentacao.js').read_text().split('window.RAF_LEGAL = ',1)[1].strip().rstrip(';'))
+assert set(legal['roles'])=={x['id'] for x in art}
+assert len(legal['topics'])==34
+for ids in legal['roles'].values():
+ assert ids and all(t in legal['topics'] for t in ids)
+for topic in legal['topics'].values():
+ assert topic[1] and all(ref[0] in legal['laws'] for ref in topic[1])
+for pattern,ids in legal['rules']:
+ re.compile(pattern)
+ assert all(t in legal['topics'] for t in ids)
+assert all(x['url'].startswith('https://') for x in legal['laws'].values())
+print('36 recovered images; 34 legal topics; 22 functional records; no private task list published.')
