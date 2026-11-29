@@ -4,7 +4,7 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const str=(v,max=20000)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const arr=(v,max=150)=>Array.isArray(v)&&v.length<=max&&v.every(x=>str(x));
-const id=v=>str(v,120)&&/^[\p{L}\p{N}][\p{L}\p{N}-]*$/u.test(v)&&!['constructor','prototype','__proto__'].includes(v);
+const id=v=>str(v,120)&&/^[\p{L}\p{N}][\p{L}\p{N}_-]*$/u.test(v)&&!['constructor','prototype','__proto__'].includes(v);
 const fail=m=>{throw new Error(m)};
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const choices=['sim','nao','nao_sei'];
@@ -15,7 +15,7 @@ function validate(b){
  for(const a of b.arvores_rascunho){
   if(!obj(a)||!id(a.id)||trees.has(a.id)||a.ativo!==false||!arr(a.fontes,100)||!a.fontes.length||!a.fontes.every(x=>ids.has(x))||!obj(a.nos)||!obj(a.terminais)||!own(a.nos,a.inicio))fail('Árvore inválida ou fonte inexistente.');
   trees.add(a.id);const keys=Object.keys(a.nos),ends=Object.keys(a.terminais);if(keys.length>100||ends.length>100||!keys.length||!ends.length||[...keys,...ends].some(k=>!id(k))||keys.some(k=>own(a.terminais,k)))fail('Nós inválidos.');
-  for(const [k,n] of Object.entries(a.nos)){if(!obj(n)||!str(n.pergunta,1500)||!choices.every(c=>own(a.nos,n[c])||own(a.terminais,n[c])))fail('Transição inválida.');const u=n.nao_sei;if(!own(a.terminais,u)||a.terminais[u].status!=='revisao')fail('Incerteza deve interromper para revisão.')}
+  for(const [k,n] of Object.entries(a.nos)){if(!obj(n)||!str(n.pergunta,1500)||!choices.every(c=>id(n[c])&&(own(a.nos,n[c])||own(a.terminais,n[c]))))fail('Transição inválida.');const u=n.nao_sei;if(!own(a.terminais,u)||a.terminais[u].status!=='revisao')fail('Incerteza deve interromper para revisão.')}
   for(const t of Object.values(a.terminais))if(!obj(t)||!str(t.resultado)||t.acao_automatica!==false||!['revisao','consulta_ou_revisao'].includes(t.status))fail('Resultado não conservador.');
   const seen=new Set(),memo=new Map(),visiting=new Set();
   function walk(k){if(visiting.has(k))fail('Ciclo na árvore.');seen.add(k);if(own(a.terminais,k))return 1;if(memo.has(k))return memo.get(k);visiting.add(k);const v=choices.reduce((s,c)=>s+walk(a.nos[k][c]),0);visiting.delete(k);if(v>1000000)fail('Árvore excessivamente complexa.');memo.set(k,v);return v}

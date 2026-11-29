@@ -56,6 +56,9 @@ try:
   page.locator('#access summary').click()
   page.locator('#clearPrivate').click()
   expect(page.locator('#accessState')).to_have_text('Demonstração pública')
+  assert 'Fixture privada fictícia' not in page.locator('body').inner_text()
+  assert 'Fixture privada fictícia' not in page.locator('#referencePage').text_content()
+  assert 'TESTE PRIVADO FICTÍCIO' not in page.locator('body').text_content()
   page.locator('#theme').click()
   expect(page.locator('html')).to_have_attribute('data-theme','dark')
   for w in [320,390,800,1440]:
