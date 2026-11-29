@@ -63,3 +63,10 @@ for pattern,ids in legal['rules']:
  assert all(t in legal['topics'] for t in ids)
 assert all(x['url'].startswith('https://') for x in legal['laws'].values())
 print('36 recovered images; 35 legal topics; 22 functional records; no private task list published.')
+
+# Recovered roadmap glyphs (seven tiles from the original reference art).
+sprite=(root/'assets/recuperadas/roadmap-sprite.png').read_bytes()
+assert sprite[:8]==bytes.fromhex('89504e470d0a1a0a')
+import struct
+assert struct.unpack('>II',sprite[16:24])==(32,224)
+assert 'premiumRoadmap()' in js and 'premiumShortcuts()' in js
