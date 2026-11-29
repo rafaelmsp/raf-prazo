@@ -617,6 +617,27 @@ window.RAF_LEGAL = {
       ],
       "Certidão de crédito e protesto não são equivalentes em toda hipótese. Confirmar finalidade, decisão e regulamentação local.",
       "contexto"
+    ],
+    "auditoria-documental": [
+      "Auditoria documental na entrada do processo",
+      [
+        [
+          "JEC",
+          "arts. 2º, 13 e 14",
+          "Informalidade, finalidade dos atos e apresentação do pedido no rito especial."
+        ],
+        [
+          "CPC",
+          "arts. 319 e 320",
+          "Requisitos da petição inicial e documentos indispensáveis, quando compatíveis com o JEC."
+        ],
+        [
+          "CPC",
+          "arts. 321 e 330",
+          "Determinação judicial de emenda e hipóteses de indeferimento; não constituem competência decisória da secretaria."
+        ]
+      ],
+      "Conferência administrativa sob supervisão: identificar a presença e a legibilidade dos documentos e registrar pendências conforme a rotina autorizada. Não presumir exigência documental universal, indeferir a inicial ou determinar emenda por conta própria."
     ]
   },
   "roles": {
@@ -674,7 +695,8 @@ window.RAF_LEGAL = {
       "audiencia",
       "certidao",
       "sentenca",
-      "desistencia"
+      "desistencia",
+      "auditoria-documental"
     ],
     "homologacoes-sentencas": [
       "acordo",
@@ -733,7 +755,8 @@ window.RAF_LEGAL = {
       "tutela",
       "citacao",
       "intimacao",
-      "peticoes"
+      "peticoes",
+      "auditoria-documental"
     ],
     "citacoes-expedicoes": [
       "citacao",
@@ -777,6 +800,12 @@ window.RAF_LEGAL = {
     ]
   },
   "rules": [
+    [
+      "auditoria.*document|conferencia.*document.*entrada",
+      [
+        "auditoria-documental"
+      ]
+    ],
     [
       "mandado de seguranca",
       [

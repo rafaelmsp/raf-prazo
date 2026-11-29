@@ -19,6 +19,7 @@ try:
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(url)
+  assert page.evaluate("taskTopics('Auditoria de documentos na entrada do processo')[0] === 'auditoria-documental'")
   expect(page.locator('#accessPanel')).to_be_visible()
   expect(page.locator('#password')).to_be_hidden()
   page.locator('#accessToggle').click()
@@ -40,7 +41,7 @@ try:
   expect(page.locator('#detailBody .law-link').first).to_have_attribute('href','https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105compilada.htm')
   page.locator('#close').click()
   page.get_by_role('button',name='Legislação',exact=True).click()
-  expect(page.locator('#publicGallery .legal-grid .law-topic')).to_have_count(34)
+  expect(page.locator('#publicGallery .legal-grid .law-topic')).to_have_count(35)
   page.get_by_role('searchbox',name='Pesquisar legislação').fill('CPC 854')
   expect(page.locator('#publicGallery .legal-grid .law-topic')).to_have_count(1)
   expect(page.locator('#publicGallery .legal-grid')).to_contain_text('SISBAJUD')
