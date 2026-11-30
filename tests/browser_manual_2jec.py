@@ -4,6 +4,8 @@ import http.server
 import pathlib
 import socketserver
 import threading
+import hashlib
+import json
 from playwright.sync_api import sync_playwright
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
@@ -88,10 +90,52 @@ def check(browser,base,width):
 
     page.locator("#rafManualBack").click()
     page.wait_for_url("**/index.html")
-    assert page.locator("#rafUxHome").is_visible()
+    page.locator("#rafUxHome").wait_for(state="visible")
     assert not errors,f"Erros de JavaScript: {errors}"
     print(f"MANUAL_LOCAL_OK {width}px: leitura, abertura, download, privacidade e retorno",flush=True)
     context.close()
+
+def cloud_check(browser,base):
+    context=browser.new_context(viewport={"width":1100,"height":800},accept_downloads=True)
+    page=context.new_page()
+    page.add_init_script("""sessionStorage.setItem('raf-account-session-v1',JSON.stringify({access_token:'fixture-token',refresh_token:'fixture-refresh',expires_at:4102444800,user_id:'00000000-0000-4000-8000-000000000001',remember:false}))""")
+    page.route('**/rest/v1/raf_suite_members_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[{"user_id":"00000000-0000-4000-8000-000000000001"}]'))
+    pdf=fixture_pdf()
+    sha=hashlib.sha256(pdf).hexdigest()
+    script=(ROOT/"assets"/"manual-conta.js").read_text().replace("SIZE=72288070",f"SIZE={len(pdf)}").replace("CHUNK=4194304","CHUNK=256").replace("1f03e9032f0c0f983e6aaa0e1ab8af39461c831462d6eeac88373a6a41949bfe",sha)
+    page.route("**/assets/manual-conta.js?*",lambda r:r.fulfill(status=200,content_type="application/javascript",body=script))
+    objects={}
+    def storage(route):
+        req=route.request
+        assert req.headers.get("authorization")=="Bearer fixture-token"
+        name=req.url.rsplit("/",1)[-1]
+        if req.method=="POST":
+            objects[name]=req.post_data_buffer
+            route.fulfill(status=200,content_type="application/json",body="{}")
+        elif name in objects:
+            route.fulfill(status=200,content_type="application/json" if name=="ready.json" else "application/octet-stream",body=objects[name])
+        else:
+            route.fulfill(status=404,content_type="application/json",body='{"statusCode":"404"}')
+    page.route("**/storage/v1/object/**/raf-manual-privado/**",storage)
+    page.route("**/storage/v1/object/raf-manual-privado/**",storage)
+    page.goto(base+"/manual.html")
+    page.locator("#rafManualSetup").wait_for(state="visible")
+    page.locator("#rafManualFileInput").set_input_files({"name":"original.pdf","mimeType":"application/pdf","buffer":pdf})
+    page.wait_for_function("!document.querySelector('#rafManualPublish').disabled")
+    assert not objects, "A seleção não envia sem confirmação"
+    page.on("dialog",lambda dialog:dialog.accept())
+    page.locator("#rafManualPublish").click()
+    page.wait_for_function("document.querySelector('#rafManualCloudStatus').textContent.includes('Manual aberto')")
+    assert json.loads(objects["ready.json"])["sha256"]==sha
+    assert b"".join(v for k,v in sorted(objects.items()) if k.endswith(".bin"))==pdf
+    page.reload()
+    page.wait_for_function("document.querySelector('#rafManualCloudStatus').textContent.includes('Manual aberto')")
+    with page.expect_download() as result:
+        page.locator("#rafManualDownload").click()
+    assert result.value.path().read_bytes()==pdf
+    assert page.locator("#rafManualSetup").is_hidden()
+    context.close()
+    print("MANUAL_CLOUD_OK: upload autorizado, reconstrução íntegra e reabertura sem senha adicional",flush=True)
 
 def main():
     with Server(("127.0.0.1",0),Handler) as server:
@@ -100,6 +144,7 @@ def main():
             browser=p.chromium.launch(headless=True)
             try:
                 for width in (360,390,1366):check(browser,f"http://127.0.0.1:{server.server_address[1]}",width)
+                cloud_check(browser,f"http://127.0.0.1:{server.server_address[1]}")
             finally:browser.close()
         server.shutdown()
 
