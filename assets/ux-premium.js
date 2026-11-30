@@ -77,7 +77,7 @@
     home.innerHTML = [
       '<div class="raf-ux-hero"><span class="raf-ux-overline">RAF-PRAZO · FERRAMENTAS JURÍDICAS</span>',
       '<h1>Seu espaço de trabalho jurídico, mais simples.</h1>',
-      '<p>Calcule prazos, consulte modelos de certidões e encontre as ferramentas de apoio à rotina em um único lugar.</p>',
+      '<p>Confira pautas, registre o trabalho na Agenda e consulte os procedimentos, prazos e certidões em uma única central.</p>',
       '<div class="raf-ux-hero-stats"><span><strong id="rafUxTotalModels">27</strong> modelos de certidões</span>',
       '<span><strong id="rafUxPautaModels">13</strong> modelos em Pauta</span></div></div>',
       '<div class="raf-ux-section-head"><div><h2>Ferramentas de trabalho</h2><p>Selecione a atividade que deseja realizar.</p></div></div>',
@@ -100,6 +100,12 @@
     ].join('');
     main.append(home);
     const destinations = [
+      {label:'RAF Pauta PRO 3.1',detail:'Importe o PDF, classifique os processos e sincronize a pauta online.',icon:'file',action:'pauta',keys:'pauta audiência pdf conferência',art:'assets/pauta-premium/hero-auditoria.webp'},
+      {label:'RAF Agenda',detail:'Organize o expediente e consulte conferências pela data do trabalho ou da audiência.',icon:'calendar',action:'agenda',keys:'agenda expediente histórico audiência',art:'assets/pauta-premium/hero-calendario.webp'},
+      {label:'Histórico de conferências',detail:'Localize os totais registrados por qualquer uma das duas datas.',icon:'history',action:'historyPauta',keys:'histórico pauta registro banco',art:'assets/pauta-premium/hero-indicadores.webp'},
+      {label:'Central Operacional',detail:'Acompanhe rotinas e consulte ocorrências de pauta.',icon:'shield',action:'central',keys:'central rotina ocorrência'},
+      {label:'RAF Serventia',detail:'Mapa funcional e fluxo processual da base autorizada.',icon:'scale',action:'serventia',keys:'serventia equipe mapa'},
+      {label:'RAF Procedimentos',detail:'Navegação por fichas, decisões e checklists da base autorizada.',icon:'book',action:'procedimentos',keys:'procedimentos decisões pje checklist'},
       {label:'Calculadora de prazos',detail:'Informe o marco e confira o vencimento estimado.',icon:'calculator',action:'calc',keys:'contagem prazo dias úteis jec cpc'},
       {label:'Certidões do Dia a Dia',detail:'Modelos organizados por categoria, incluindo Pauta.',icon:'file',action:'certidoes',keys:'certidões modelos favoritos cartório pauta'},
       {label:'Manual do 2º JEC',detail:'Consultar e baixar seu PDF local, sem envio pela internet.',icon:'book',action:'manual',keys:'manual operacional pdf estagiário serventia 2jec restrito download baixar'},
@@ -153,7 +159,7 @@
         'Sua lista aparecerá aqui quando você copiar uma certidão nesta sessão.');
     }
     function action(key) {
-      if (key === 'library') { window.location.assign('prazos/'); return; }
+      const routes={pauta:'pauta.html',agenda:'agenda.html',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/',library:'prazos/'};if(routes[key]){window.location.assign(routes[key]);return;}
       const target = {
         calc:'navCalc',certidoes:'navCertidoes',balcao:'navBalcaoVirtual',manual:'navManual',
         calendar:'navCalendar',sources:'rafNewsOpen'
@@ -188,7 +194,7 @@
     for (const d of destinations) {
       const button=document.createElement('button');
       button.type='button';button.className='raf-ux-tile';button.dataset.uxAction=d.action;
-      const box=document.createElement('span');box.className='raf-ux-tile-icon';box.append(svg(d.icon));
+      const box=document.createElement('span');box.className='raf-ux-tile-icon';if(d.art){const im=document.createElement('img');im.src=d.art;im.alt='';im.loading='lazy';box.append(im);button.classList.add('raf-suite-feature')}else box.append(svg(d.icon));
       const title=document.createElement('strong');title.textContent=d.label;
       const subtitle=document.createElement('small');subtitle.textContent=d.detail;
       button.append(box,title,subtitle,svg('arrow','raf-ux-tile-arrow'));

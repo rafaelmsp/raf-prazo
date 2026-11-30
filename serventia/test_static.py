@@ -9,7 +9,7 @@ class Check(HTMLParser):
  def handle_starttag(self,tag,attrs):
   a=dict(attrs)
   if 'id' in a:self.ids.append(a['id'])
-  if tag=='script': assert a.get('src','').split('?')[0] in ('app.js','assets/catalog.js','assets/conteudo.js','assets/base-protegida.js','assets/fundamentacao.js','../assets/raf-account.js')
+  if tag=='script': assert a.get('src','').split('?')[0] in ('app.js','assets/catalog.js','assets/conteudo.js','assets/base-protegida.js','assets/fundamentacao.js','../assets/raf-account.js','../assets/raf-entry.js')
 p=Check();p.feed(html)
 assert len(p.ids)==len(set(p.ids))
 assert set(re.findall(r"\$\('([^']+)'\)",js))<=set(p.ids)
