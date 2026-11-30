@@ -21,6 +21,6 @@ dailyText=function(d=selected){const base=originalDaily(d),xs=records.filter(x=>
 document.addEventListener('click',async e=>{const open=e.target.closest('[data-hist-open]');if(open){filterDate=selected;filterType='both';searchMode=true;goto(histPage);return}const b=e.target.closest('[data-hist-delete]');if(!b)return;const [w,h]=b.dataset.histDelete.split('|'),x=records.find(r=>r.work_date===w&&r.hearing_date===h);if(!x||!confirm('Excluir definitivamente o registro de '+H.pretty(w)+' / audiência '+H.pretty(h)+' do histórico online?'))return;b.disabled=true;try{await H.remove(x);toast('Registro excluído.');await refresh(true)}catch(err){toast(err.message);b.disabled=false}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&['agenda','pautas','diario',histPage].includes(page))void refresh(true)});
 setInterval(()=>{if(!document.hidden&&['agenda','pautas','diario',histPage].includes(page))void refresh(true)},15000);
-RAFAccount.mountCloud($('rafCloudAccount'),{open:()=>refresh(true),reset:()=>{++seq;records=[];loadedKey='';stateText='Entre na conta RAF para consultar o histórico.';draw()}});
+RAFAccount.mountCloud($('#rafCloudAccount'),{open:()=>refresh(true),reset:()=>{++seq;records=[];loadedKey='';stateText='Entre na conta RAF para consultar o histórico.';draw()}});
 if(H.date(q.get('day')))selectDate(q.get('day'));if(q.get('history')==='1'){filterDate=selected;searchMode=true;goto(histPage)}else render();
 })();

@@ -6,3 +6,5 @@ Pendências antes da implantação: provisionar conta autorizada, testar login, 
 
 ## Segunda etapa (revisão)
 A Pauta e ambas as versões da Agenda passam a enviar o token da conta, com formulário de entrada e saída. O arquivo SQL de corte é uma proposta, não foi aplicado. A lista de membros deve ser criada e preenchida com o UID autorizado antes do corte; o script aborta quando não houver membro. Revogar o acesso anônimo somente em implantação coordenada após teste de produção. O Manual PDF e os backups exportados permanecem protegidos pelas senhas antigas. Não guardar senha em código; conta dedicada precisa ser criada no painel Auth pelo responsável. Não alterar a conta preexistente do Gestor. As funções locais da Agenda permanecem locais.
+
+A tabela de membros autorizados foi criada no banco, está vazia, sem acesso anônimo e sem autoinscrição. A próxima ação administrativa é cadastrar uma conta dedicada por Authentication > Users, obter seu UID e inscrevê-lo na tabela; verificar a conta e a implantação antes de executar o corte. O usuário não precisa enviar a senha pelo chat.
