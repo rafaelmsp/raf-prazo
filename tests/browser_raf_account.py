@@ -48,6 +48,9 @@ try:
   expect(page.locator('#empty')).to_be_visible()
   assert not calls
   page.goto(url)
+  if page.locator('#rafTermsDialog').is_visible():
+   page.locator('#rafTermsCheckbox').check()
+   page.locator('#rafTermsAccept').click()
   page.locator('#rafPublicLogin').click()
   expect(page.locator('#rafLogin')).to_be_visible()
   assert not calls
