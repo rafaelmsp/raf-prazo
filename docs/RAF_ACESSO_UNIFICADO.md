@@ -14,3 +14,10 @@ O endereço principal redireciona para login.html quando não existe sessão. A 
 
 ## Visão Geral pública (política atual)
 A página principal e a biblioteca são livres, assim como o acompanhamento por link (relatório instantâneo sem consulta ao banco). A calculadora, os modelos de certidões, o calendário, fontes e balcão são públicos. Pauta, Agenda/histórico, Central Operacional, Serventia e Procedimentos mantêm a verificação de sessão e autorização. O Manual permanece cifrado com senha própria; o PDF em claro não é publicado. O botão Entrar na área restrita é opcional. A autorização dos dados deve ser aplicada no servidor, independentemente dos cartões e da interface. As seções anteriores documentam etapas históricas e não definem mais o acesso à página inicial.
+
+## Modal sob demanda
+O painel público intercepta cartões e menu de módulos internos, além da pesquisa e dos links de navegação públicos. Sem sessão autorizada abre o modal com a arte original, senha visível opcional, sessão lembrada e cancelamento. O destino é limitado às rotas internas. Links diretos continuam usando a página de login e a verificação de membro; o PDF mantém a senha própria. Nenhuma senha foi alterada.
+
+## Pauta atual pública (somente leitura)
+O cartão RAF Pauta abre o editor se a sessão estiver autorizada; caso contrário abre pauta-publica.html. Uma projeção de banco expõe somente a sequência de classificações numéricas 0–7, revisão, estado e hora de atualização da pauta atual. Não contém identificadores, nomes, notas, PDF nem histórico. A projeção é atualizada pelo trigger da tabela privada, e a limpeza esvazia a projeção. Visitantes não podem gravar nela. O botão Entrar no editor abre o modal. A Agenda e o histórico mantêm autorização. A política anterior de acesso integral anônimo à pauta foi revogada no banco.
+O endereço histórico pauta.html também encaminha visitantes à visão pública. O parâmetro editar=1 força a entrada no editor. Nenhuma rota pública consulta as tabelas privadas de pauta integral ou histórico.

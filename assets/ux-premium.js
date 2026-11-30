@@ -104,11 +104,12 @@
     function updateAccess(){const signedIn=Boolean(window.RAFAccount?.hasSession());loginLink.hidden=signedIn;logoutButton.hidden=!signedIn;}
     logoutButton.addEventListener('click',async()=>{if(confirm('Encerrar sua sessão RAF?')){await window.RAFAccount.logout();updateAccess();}});
     window.addEventListener('raf-account-logout',updateAccess);
+    window.addEventListener('raf-account-login',updateAccess);
     window.addEventListener('storage',updateAccess);
     updateAccess();
-    const restricted=new Set(['pauta','agenda','historyPauta','central','serventia','procedimentos']);
+    const restricted=new Set(['agenda','historyPauta','central','serventia','procedimentos']);
     const destinations = [
-      {label:'RAF Pauta PRO 3.1',detail:'Importe o PDF, classifique os processos e sincronize a pauta online.',icon:'file',action:'pauta',keys:'pauta audiência pdf conferência',art:'assets/pauta-premium/hero-auditoria.webp'},
+      {label:'RAF Pauta PRO 3.1',detail:'Acompanhe a pauta atual sem login ou entre para conferir e editar.',icon:'file',action:'pauta',keys:'pauta audiência pdf conferência',art:'assets/pauta-premium/hero-auditoria.webp'},
       {label:'RAF Agenda',detail:'Organize o expediente e consulte conferências pela data do trabalho ou da audiência.',icon:'calendar',action:'agenda',keys:'agenda expediente histórico audiência',art:'assets/pauta-premium/hero-calendario.webp'},
       {label:'Histórico de conferências',detail:'Localize os totais registrados por qualquer uma das duas datas.',icon:'history',action:'historyPauta',keys:'histórico pauta registro banco',art:'assets/pauta-premium/hero-indicadores.webp'},
       {label:'Central Operacional',detail:'Acompanhe rotinas e consulte ocorrências de pauta.',icon:'shield',action:'central',keys:'central rotina ocorrência'},
@@ -167,7 +168,7 @@
         'Sua lista aparecerá aqui quando você copiar uma certidão nesta sessão.');
     }
     function action(key) {
-      const routes={pauta:'pauta.html',agenda:'agenda.html',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/',library:'prazos/'};if(routes[key]){window.location.assign(routes[key]);return;}
+      const routes={pauta:'pauta.html',agenda:'agenda.html',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/',library:'prazos/'};if(routes[key]){if((key==='pauta'||restricted.has(key))&&window.RAFLoginModal){window.RAFLoginModal.open(routes[key],destinations.find(d=>d.action===key)?.label,key==='pauta');return;}window.location.assign(routes[key]);return;}
       const target = {
         calc:'navCalc',certidoes:'navCertidoes',balcao:'navBalcaoVirtual',manual:'navManual',
         calendar:'navCalendar',sources:'rafNewsOpen'
@@ -206,8 +207,8 @@
       const title=document.createElement('strong');title.textContent=d.label;
       const subtitle=document.createElement('small');subtitle.textContent=d.detail;
       const badge=document.createElement('span');badge.className='raf-ux-access-badge';
-      badge.dataset.kind=restricted.has(d.action)?'private':d.action==='manual'?'protected':'public';
-      badge.textContent=restricted.has(d.action)?'🔒 Área restrita':d.action==='manual'?'🔒 PDF protegido':'Acesso livre';
+      badge.dataset.kind=d.action==='pauta'?'public':restricted.has(d.action)?'private':d.action==='manual'?'protected':'public';
+      badge.textContent=d.action==='pauta'?'Acompanhamento livre':restricted.has(d.action)?'🔒 Área restrita':d.action==='manual'?'🔒 PDF protegido':'Acesso livre';
       button.append(box,title,subtitle,badge,svg('arrow','raf-ux-tile-arrow'));
       button.addEventListener('click',()=>action(d.action));
       $('rafUxHomeGrid').append(button);

@@ -39,7 +39,7 @@ try:
   expect(page.locator('#rafUxHome')).to_be_visible()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
   assert page.locator('.raf-ux-tile').count()==13
-  assert page.locator('.raf-ux-access-badge[data-kind="private"]').count()==6
+  assert page.locator('.raf-ux-access-badge[data-kind="private"]').count()==5
   assert not calls
   page.goto(url+'prazos/')
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
@@ -51,8 +51,26 @@ try:
   if page.locator('#rafTermsDialog').is_visible():
    page.locator('#rafTermsCheckbox').check()
    page.locator('#rafTermsAccept').click()
+  page.locator('[data-ux-action="agenda"]').click()
+  expect(page.locator('#rafLoginModal')).to_be_visible()
+  expect(page.locator('#rafModalReason')).to_contain_text('RAF Agenda')
+  assert page.url==url
+  page.locator('#rafModalCancel').click()
+  expect(page.locator('#rafLoginModal')).to_be_hidden()
+  expect(page.locator('#rafUxHome')).to_be_visible()
+  ctx.route('**/rest/v1/raf_pauta_acompanhamento_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body=json.dumps([dict(active=True,revision=2,statuses=[0,1,2,3],updated_at='2026-11-30T16:00:00Z')])))
+  page.locator('[data-ux-action="pauta"]').click()
+  expect(page.locator('#rows tr')).to_have_count(4)
+  expect(page.locator('#summary')).to_contain_text('2 de 4')
+  assert page.url.endswith('pauta-publica.html')
+  assert not page.locator('#historySave').count()
+  page.locator('#rafPautaEdit').click()
+  expect(page.locator('#rafLoginModal')).to_be_visible()
+  page.locator('#rafModalCancel').click()
+  expect(page.locator('#rafLoginModal')).to_be_hidden()
+  page.goto(url)
   page.locator('#rafPublicLogin').click()
-  expect(page.locator('#rafLogin')).to_be_visible()
+  expect(page.locator('#rafLoginModal')).to_be_visible()
   assert not calls
   page.locator('#rafEmail').fill('fixture@example.test')
   page.locator('#rafPassword').fill('incorrect')
@@ -66,7 +84,9 @@ try:
   page.locator('#rafRemember').check()
   page.locator('#rafEnter').click()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
+  expect(page.locator('#rafLoginModal')).to_be_hidden()
   expect(page.locator('#rafUxHome')).to_be_visible()
+  expect(page.locator('#rafPublicLogout')).to_be_visible()
   assert page.locator('.raf-ux-tile').count()==13
   page.goto(url)
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
@@ -74,7 +94,7 @@ try:
   assert calls.count('login')==2
   assert page.evaluate("!!localStorage.getItem('raf-account-session-v1')")
   assert page.evaluate("!JSON.stringify(localStorage).includes('fixture-password-long')")
-  page.goto(url+'pauta.html')
+  page.locator('[data-ux-action="pauta"]').click()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','ready')
   expect(page.locator('#cloudBadge')).to_have_text('Nuvem vazia')
   page.reload()
@@ -86,11 +106,16 @@ try:
   assert 'history' in calls
   second.on('dialog',lambda d:d.accept())
   second.locator('#rafSuiteLogout').click()
-  expect(page.locator('#rafLogin')).to_be_visible()
+  expect(page.locator('#rows tr')).to_have_count(4)
   expect(second.locator('#rafLogin')).to_be_visible()
   assert page.evaluate("!localStorage.getItem('raf-account-session-v1')")
   assert calls.count('login')==2
-  for path in ['pauta.html','agenda.html','central/','procedimentos/','serventia/']:
+  page.goto(url+'pauta.html')
+  expect(page.locator('#rows tr')).to_have_count(4)
+  assert page.url.endswith('pauta-publica.html')
+  page.locator('#filter').select_option('3')
+  expect(page.locator('#rows tr')).to_have_count(1)
+  for path in ['pauta.html?editar=1','agenda.html','central/','procedimentos/','serventia/']:
    page.goto(url+path)
    expect(page.locator('#rafLogin')).to_be_visible()
   # The backend rejects a valid login which is not an authorized member.
@@ -101,6 +126,12 @@ try:
   page.locator('#rafEnter').click()
   expect(page.locator('#rafLoginStatus')).to_contain_text('não está autorizada')
   assert page.evaluate("!localStorage.getItem('raf-account-session-v1')")
+  page.goto(url)
+  page.locator('[data-ux-action="agenda"]').click()
+  expect(page.locator('#rafLoginModal')).to_be_visible()
+  expect(page.locator('#rafModalReason')).to_contain_text('RAF Agenda')
+  page.locator('#rafModalCancel').click()
+  expect(page.locator('#rafLoginModal')).to_be_hidden()
   b.close()
  print('Visão Geral e ferramentas livres abertas sem sessão; módulos internos, login, sessão e logout testados com fixtures.')
 finally:
