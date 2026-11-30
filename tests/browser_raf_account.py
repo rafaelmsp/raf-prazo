@@ -39,7 +39,7 @@ try:
   expect(page.locator('#rafUxHome')).to_be_visible()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
   assert page.locator('.raf-ux-tile').count()==13
-  assert page.locator('.raf-ux-access-badge[data-kind="private"]').count()==6
+  assert page.locator('.raf-ux-access-badge[data-kind="private"]').count()==5
   assert not calls
   page.goto(url+'prazos/')
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
@@ -51,13 +51,24 @@ try:
   if page.locator('#rafTermsDialog').is_visible():
    page.locator('#rafTermsCheckbox').check()
    page.locator('#rafTermsAccept').click()
-  page.locator('[data-ux-action="pauta"]').click()
+  page.locator('[data-ux-action="agenda"]').click()
   expect(page.locator('#rafLoginModal')).to_be_visible()
-  expect(page.locator('#rafModalReason')).to_contain_text('RAF Pauta')
+  expect(page.locator('#rafModalReason')).to_contain_text('RAF Agenda')
   assert page.url==url
   page.locator('#rafModalCancel').click()
   expect(page.locator('#rafLoginModal')).to_be_hidden()
   expect(page.locator('#rafUxHome')).to_be_visible()
+  ctx.route('**/rest/v1/raf_pauta_acompanhamento_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body=json.dumps([dict(active=True,revision=2,statuses=[0,1,2,3],updated_at='2026-11-30T16:00:00Z')])))
+  page.locator('[data-ux-action="pauta"]').click()
+  expect(page.locator('#rows tr')).to_have_count(4)
+  expect(page.locator('#summary')).to_contain_text('2 de 4')
+  assert page.url.endswith('pauta-publica.html')
+  assert not page.locator('#historySave').count()
+  page.locator('#rafPautaEdit').click()
+  expect(page.locator('#rafLoginModal')).to_be_visible()
+  page.locator('#rafModalCancel').click()
+  expect(page.locator('#rafLoginModal')).to_be_hidden()
+  page.goto(url)
   page.locator('#rafPublicLogin').click()
   expect(page.locator('#rafLoginModal')).to_be_visible()
   assert not calls

@@ -17,3 +17,6 @@ A página principal e a biblioteca são livres, assim como o acompanhamento por 
 
 ## Modal sob demanda
 O painel público intercepta cartões e menu de módulos internos, além da pesquisa e dos links de navegação públicos. Sem sessão autorizada abre o modal com a arte original, senha visível opcional, sessão lembrada e cancelamento. O destino é limitado às rotas internas. Links diretos continuam usando a página de login e a verificação de membro; o PDF mantém a senha própria. Nenhuma senha foi alterada.
+
+## Pauta atual pública (somente leitura)
+O cartão RAF Pauta abre o editor se a sessão estiver autorizada; caso contrário abre pauta-publica.html. Uma projeção de banco expõe somente a sequência de classificações numéricas 0–7, revisão, estado e hora de atualização da pauta atual. Não contém identificadores, nomes, notas, PDF nem histórico. A projeção é atualizada pelo trigger da tabela privada, e a limpeza esvazia a projeção. Visitantes não podem gravar nela. O botão Entrar no editor abre o modal. A Agenda e o histórico mantêm autorização. A política anterior de acesso integral anônimo à pauta foi revogada no banco.

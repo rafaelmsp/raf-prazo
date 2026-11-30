@@ -27,7 +27,7 @@ function build(){
  return modal
 }
 function show(target,label,trigger){const d=build();if(d.open)return;goal=target;returnFocus=trigger||document.activeElement;d.querySelector('#rafModalReason').textContent=label?'Entre para acessar '+label+'.':'Acesso reservado aos módulos internos.';try{d.querySelector('#rafEmail').value=localStorage.getItem('raf-account-email-v1')||''}catch{}d.querySelector('#rafRemember').checked=false;d.showModal();d.querySelector('#rafEmail').focus()}
-async function open(target,label,trigger){if(busy||checking||modal?.open)return;if(A.hasSession()){checking=true;try{if(await A.verifyMember()){if(target)location.assign(target);return}}catch{}finally{checking=false}await A.logout()}show(target,label,trigger)}
+async function open(target,label,trigger,publicPauta=false){if(busy||checking||modal?.open)return;if(A.hasSession()){checking=true;try{if(await A.verifyMember()){if(target)location.assign(target);return}}catch{}finally{checking=false}await A.logout()}if(publicPauta){location.assign(new URL('pauta-publica.html',root).href);return}show(target,label,trigger)}
 document.addEventListener('click',e=>{
  if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  const t=e.target instanceof Element?e.target.closest('button,a'):null;if(!t)return;
@@ -35,7 +35,7 @@ document.addEventListener('click',e=>{
  if(Object.hasOwn(routes,key)){target=safePath(routes[key]);label=labels[key]}
  else if(t.id==='rafPublicLogin'){e.preventDefault();e.stopImmediatePropagation();void open(null,null,t);return}
  else if(t instanceof HTMLAnchorElement){target=safePath(t.href);if(target){const u=new URL(target);key=protectedPaths.get(u.pathname.slice(root.pathname.length));label=labels[key]}}
- if(!target)return;e.preventDefault();e.stopImmediatePropagation();void open(target,label,t)
+ if(!target)return;e.preventDefault();e.stopImmediatePropagation();void open(target,label,t,key==='pauta'&&t.id!=='rafPautaEdit')
 },true);
-window.RAFLoginModal=Object.freeze({open:(route,label)=>open(safePath(route),label,document.activeElement)});
+window.RAFLoginModal=Object.freeze({open:(route,label,publicPauta=false)=>open(safePath(route),label,document.activeElement,publicPauta)});
 })();
