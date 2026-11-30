@@ -42,5 +42,6 @@ out.onclick=async()=>{if(working)return;if(adapter.beforeLogout&&!adapter.before
 window.addEventListener('raf-account-logout',()=>{pass.value='';show(null);adapter.reset?.()});
 void(async()=>{busy(true);try{await connect()}catch(e){show(null);status.textContent=e.message}finally{busy(false)}})();
 }
-window.RAFAccount=Object.freeze({login,session,logout,getKey,putKey,mount,mountCloud,authorization,assertSession,hasSession,version});
+async function verifyMember(){const s=await session();if(!s)return false;const v=version(),q=new URLSearchParams({select:'user_id',user_id:'eq.'+s.user_id,limit:'1'});const a=await request('/rest/v1/raf_suite_members_v1?'+q,{token:s.access_token});assertSession(v);return Array.isArray(a)&&a.length===1&&a[0].user_id===s.user_id}
+window.RAFAccount=Object.freeze({login,session,logout,getKey,putKey,mount,mountCloud,authorization,assertSession,hasSession,version,verifyMember});
 })();
