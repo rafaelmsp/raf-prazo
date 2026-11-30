@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const root='assets/pauta-premium/',bindings={upload:'importar',originalPDF:'pdf',vaultSave:'backup',vaultOpen:'restaurar',add:'adicionar',save:'exportar',restore:'processos',csv:'baixar',undo:'desfazer',clearMarks:'checklist',clearAll:'lixeira',compare:'comparar',cert:'certidao',redo:'refazer',settings:'configuracao',cloudPublish:'importar',cloudOpen:'processos',cloudSync:'sincronizar',copy:'copiar',clearSelection:'selecao',nextTop:'conferencia',reportTop:'relatorio',focusMode:'expandir',visualGallery:'info',emptyUpload:'pdf',emptyOnline:'sincronizar'};
-function art(node,name){if(!node)return;node.classList.add('pauta-icon');node.style.setProperty('--tool-art','url("'+root+name+'.webp")')}
+function art(node,name){if(!node)return;node.classList.add('pauta-icon');node.style.setProperty('--tool-art','url("'+new URL(root+name+'.webp',document.baseURI).href+'")')}
 for(const [id,asset] of Object.entries(bindings))art(document.getElementById(id),asset);
 art(document.querySelector('#cloudBar > strong'),'sincronizar');art(document.querySelector('button[onclick="reportOpen()"]'),'imprimir');
 const links=document.querySelectorAll('.raf-return-nav a');['inicio','processos','agenda','editar','agenda','conferencia'].forEach((a,i)=>art(links[i],a));

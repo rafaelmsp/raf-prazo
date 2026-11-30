@@ -40,6 +40,8 @@ try:
    assert len(data)==asset['bytes'] and hashlib.sha256(data).hexdigest()==asset['sha256']
    assert data[:4]==b'RIFF' and data[8:12]==b'WEBP'
   expect(a.locator('.metric-icon')).to_have_count(9)
+  assert a.locator('#upload').evaluate("b=>getComputedStyle(b,'::before').backgroundImage.includes('/assets/pauta-premium/importar.webp')")
+  assert a.evaluate("Array.from(document.querySelectorAll('.metric-icon')).every(i=>i.complete&&i.naturalWidth>0)")
   expect(a.locator('#premiumEmpty')).to_be_visible()
   assert a.locator('.brand-emblem').evaluate('(img)=>img.complete&&img.naturalWidth>0')
   expect(a.locator('#quick button')).to_have_count(8)
