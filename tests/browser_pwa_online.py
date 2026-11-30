@@ -30,7 +30,7 @@ class Server(socketserver.ThreadingTCPServer):
 def check_page(browser,base,page_path,width):
     context=browser.new_context(viewport={'width':width,'height':844},locale='pt-BR',service_workers='allow')
     page=context.new_page()
-    page.add_init_script("""sessionStorage.setItem('raf-account-session-v1',JSON.stringify({access_token:'fixture-token',refresh_token:'fixture-refresh',expires_at:4102444800,user_id:'00000000-0000-4000-8000-000000000001',remember:false}))""")
+    page.add_init_script("""try{sessionStorage.setItem('raf-account-session-v1',JSON.stringify({access_token:'fixture-token',refresh_token:'fixture-refresh',expires_at:4102444800,user_id:'00000000-0000-4000-8000-000000000001',remember:false}))}catch(e){}""")
     page.route('**/rest/v1/raf_suite_members_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[{"user_id":"00000000-0000-4000-8000-000000000001"}]'))
     page.route('**/rest/v1/raf_acesso_bases_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[]'))
     errors=[]
