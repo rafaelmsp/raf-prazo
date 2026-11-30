@@ -1,0 +1,5 @@
+# RAF — acesso unificado (etapa inicial)
+
+Usa Supabase Auth por e-mail e senha. A opção Salvar acesso guarda a sessão, não a senha. As duas bases existentes continuam cifradas no GitHub. Vinculação por conta: validar a chave anterior no navegador e armazenar no cofre RLS por usuário; nenhuma chave real no repositório. O banco guarda a chave técnica, protegida por autorização do servidor (não é criptografia de ponta a ponta). O modo legado não foi removido para evitar perda de acesso. Não salvar sessão em computador compartilhado. Usar conta dedicada e senha forte, configuradas em Authentication > Users, nunca no código. Não alterar a senha de outra conta ou do gestor existente. A senha compartilhada curta não é adequada aos dados internos.
+
+Pendências antes da implantação: provisionar conta autorizada, testar login, vínculo e logout em dois módulos e navegadores; decidir e executar a migração do manual PDF com a fonte original e a senha antiga; proteger APIs de Pauta e Agenda com autorização e migrar as políticas em uma implantação coordenada. Nenhum documento ou chave real foi transferido nesta etapa. Não mesclar até os testes e a revisão de segurança.
