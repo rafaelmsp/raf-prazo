@@ -116,6 +116,38 @@ try:
     expect(page.locator('#mainNav')).to_be_hidden()
    page.locator('#items button').first.click()
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),w
+  # A positive ZIP install/reload/removal uses 47 copies of a public fixture.
+  # The real package's exact SHA-256 values are fixed by art.js; the fixture
+  # overrides only those expected digests in an isolated test context.
+  import io,zipfile,re
+  pack_context=b.new_context(viewport={'width':390,'height':850})
+  art_page=pack_context.new_page()
+  art_code=(root/'procedimentos/art.js').read_text(encoding='utf-8')
+  expected=json.loads(re.search(r'const RAF_ART_HASHES=Object\.freeze\((\{.*?\})\);',art_code).group(1))
+  assert len(expected)==47
+  fixture_art=(root/'serventia/assets/recuperadas/identidade/balanca.webp').read_bytes()
+  digest=hashlib.sha256(fixture_art).hexdigest()
+  fixture_code=art_code.replace(json.dumps(expected,ensure_ascii=False,separators=(',',':')),json.dumps({k:digest for k in expected},separators=(',',':')))
+  assert fixture_code!=art_code
+  art_page.route('**/art.js?v=3',lambda route:route.fulfill(status=200,content_type='application/javascript',body=fixture_code))
+  stream=io.BytesIO()
+  with zipfile.ZipFile(stream,'w',compression=zipfile.ZIP_DEFLATED) as z:
+   for k in expected:
+    z.writestr('RAF_Procedimentos_Artes_Premium/'+k,fixture_art)
+  art_page.goto(url+'procedimentos/')
+  art_page.locator('#visualSettings > summary').click()
+  art_page.locator('#artZip').set_input_files({'name':'fixture.zip','mimeType':'application/zip','buffer':stream.getvalue()})
+  expect(art_page.locator('#artState')).to_have_text('47 artes instaladas neste navegador')
+  expect(art_page.locator('#artMessage')).to_contain_text('47 artes originais instaladas')
+  assert art_page.evaluate("document.querySelector('.hero-art').src.startsWith('blob:')")
+  art_page.reload()
+  expect(art_page.locator('#artState')).to_have_text('47 artes instaladas neste navegador')
+  art_page.locator('#visualSettings > summary').click()
+  art_page.locator('#artReset').click()
+  expect(art_page.locator('#artState')).to_contain_text('Ícones de reserva')
+  art_page.reload()
+  expect(art_page.locator('#artState')).to_contain_text('Ícones de reserva')
+  pack_context.close()
   page.goto(url)
   expect(page.locator('#navRafProcedimentos')).to_have_count(1)
   expect(page.locator('#rafProcedimentosHome')).to_have_count(1)
