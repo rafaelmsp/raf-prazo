@@ -13,6 +13,7 @@ state=dict(id=1,revision=0,generation=None,payload=None,pdf_name=None,pdf_base64
 fixture_pdf=b'%PDF-1.4\n% fixture only\n%%EOF\n'
 errors=[]
 def route(r):
+ assert r.request.headers.get('authorization')=='Bearer fixture-token'
  q=parse_qs(urlsplit(r.request.url).query)
  if r.request.method=='PATCH':
   if q.get('revision',[None])[0]!=f"eq.{state['revision']}":
@@ -27,6 +28,7 @@ try:
   b=p.chromium.launch()
   a=b.new_page(); c=b.new_page()
   for pg in [a,c]:
+   pg.add_init_script("""sessionStorage.setItem('raf-account-session-v1',JSON.stringify({access_token:'fixture-token',refresh_token:'fixture-refresh',expires_at:4102444800,user_id:'00000000-0000-4000-8000-000000000001',remember:false}))""")
    pg.route('**/rest/v1/raf_pauta_publica_v1?*',route)
    pg.on('pageerror',lambda e:errors.append(str(e)))
    pg.on('dialog',lambda d:d.accept())

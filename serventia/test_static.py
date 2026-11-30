@@ -9,11 +9,13 @@ class Check(HTMLParser):
  def handle_starttag(self,tag,attrs):
   a=dict(attrs)
   if 'id' in a:self.ids.append(a['id'])
-  if tag=='script': assert a.get('src','').split('?')[0] in ('app.js','assets/catalog.js','assets/conteudo.js','assets/base-protegida.js','assets/fundamentacao.js')
+  if tag=='script': assert a.get('src','').split('?')[0] in ('app.js','assets/catalog.js','assets/conteudo.js','assets/base-protegida.js','assets/fundamentacao.js','../assets/raf-account.js')
 p=Check();p.feed(html)
 assert len(p.ids)==len(set(p.ids))
 assert set(re.findall(r"\$\('([^']+)'\)",js))<=set(p.ids)
-assert "connect-src 'none'" in html
+assert "connect-src https://ofzclrvndcsrevvyqufd.supabase.co;" in html
+assert "script-src 'self';" in html
+assert 'raf-account.js' in html
 assert 'AES-GCM' in js
 assert not (root/'data').exists()
 for path in [root.parent/'index.html',root.parent/'src/template.html']:
