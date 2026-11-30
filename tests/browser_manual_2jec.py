@@ -41,6 +41,9 @@ def check(browser,base,width):
     context=browser.new_context(viewport={"width":width,"height":900},accept_downloads=True,
                                 locale="pt-BR",color_scheme="light")
     page=context.new_page()
+    page.add_init_script("""sessionStorage.setItem('raf-account-session-v1',JSON.stringify({access_token:'fixture-token',refresh_token:'fixture-refresh',expires_at:4102444800,user_id:'00000000-0000-4000-8000-000000000001',remember:false}))""")
+    page.route('**/rest/v1/raf_suite_members_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[{"user_id":"00000000-0000-4000-8000-000000000001"}]'))
+    page.route('**/rest/v1/raf_acesso_bases_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[]'))
     errors=[]
     uploads=[]
     page.on("pageerror",lambda e:errors.append(str(e)))

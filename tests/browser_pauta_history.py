@@ -49,6 +49,7 @@ try:
   a=b.new_page(viewport={'width':1440,'height':900});c=b.new_page(viewport={'width':1440,'height':900})
   for pg in (a,c):
    pg.add_init_script("""sessionStorage.setItem('raf-account-session-v1',JSON.stringify({access_token:'fixture-token',refresh_token:'fixture-refresh',expires_at:4102444800,user_id:'00000000-0000-4000-8000-000000000001',remember:false}))""")
+   pg.route('**/rest/v1/raf_suite_members_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[{"user_id":"00000000-0000-4000-8000-000000000001"}]'))
    pg.route('**/rest/v1/raf_pauta_historico_v1?*',history)
    pg.route('**/rest/v1/raf_pauta_publica_v1?*',cloud)
    pg.on('pageerror',lambda e:errors.append(str(e)))

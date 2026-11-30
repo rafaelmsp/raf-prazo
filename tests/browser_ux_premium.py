@@ -21,6 +21,9 @@ def visit(browser,base,width):
     context=browser.new_context(viewport={"width":width,"height":880},locale="pt-BR",color_scheme="light",
                                 permissions=["clipboard-read","clipboard-write"])
     page=context.new_page()
+    page.add_init_script("""sessionStorage.setItem('raf-account-session-v1',JSON.stringify({access_token:'fixture-token',refresh_token:'fixture-refresh',expires_at:4102444800,user_id:'00000000-0000-4000-8000-000000000001',remember:false}))""")
+    page.route('**/rest/v1/raf_suite_members_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[{"user_id":"00000000-0000-4000-8000-000000000001"}]'))
+    page.route('**/rest/v1/raf_acesso_bases_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[]'))
     exceptions=[]
     page.on("pageerror",lambda e:exceptions.append(str(e)))
     page.goto(base+"/",wait_until="domcontentloaded")
@@ -71,7 +74,7 @@ def visit(browser,base,width):
         assert page.locator("#rafUxHomeNav .nav-text").is_visible()
     page.locator("#rafUxHomeNav").click()
     assert page.locator("#rafUxHome").is_visible()
-    assert page.locator(".raf-ux-tile").count()==7
+    assert page.locator(".raf-ux-tile").count()==13
     assert page.locator('[data-ux-action="manual"]').count()==1
     assert page.locator("#rafUxHomeNav").get_attribute("aria-current")=="page"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"),"Home overflow"
