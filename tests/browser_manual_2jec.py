@@ -6,7 +6,7 @@ import socketserver
 import threading
 import hashlib
 import json
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 SHOT=ROOT/"tests"/"screenshots-premium"
@@ -83,7 +83,7 @@ def check(browser,base,width):
     page.locator("#rafManualFileInput").set_input_files({
         "name":"nao_e_pdf.pdf","mimeType":"application/pdf","buffer":b"hello world"
     })
-    page.wait_for_function("document.querySelector('#rafManualFeedback').textContent.includes('não foi identificado como PDF')")
+    expect(page.locator("#rafManualFeedback")).to_contain_text("não foi identificado como PDF")
     assert "não foi identificado como PDF" in page.locator("#rafManualFeedback").inner_text()
     assert page.locator("#rafManualDownload").is_hidden()
     assert page.evaluate("""() => !Object.keys(localStorage).some(k=>k.includes('manual'))""")
@@ -121,15 +121,15 @@ def cloud_check(browser,base):
     page.goto(base+"/manual.html")
     page.locator("#rafManualSetup").wait_for(state="visible")
     page.locator("#rafManualFileInput").set_input_files({"name":"original.pdf","mimeType":"application/pdf","buffer":pdf})
-    page.wait_for_function("!document.querySelector('#rafManualPublish').disabled")
+    expect(page.locator("#rafManualPublish")).to_be_enabled()
     assert not objects, "A seleção não envia sem confirmação"
     page.on("dialog",lambda dialog:dialog.accept())
     page.locator("#rafManualPublish").click()
-    page.wait_for_function("document.querySelector('#rafManualCloudStatus').textContent.includes('Manual aberto')")
+    expect(page.locator("#rafManualCloudStatus")).to_contain_text("Manual aberto",timeout=20000)
     assert json.loads(objects["ready.json"])["sha256"]==sha
     assert b"".join(v for k,v in sorted(objects.items()) if k.endswith(".bin"))==pdf
     page.reload()
-    page.wait_for_function("document.querySelector('#rafManualCloudStatus').textContent.includes('Manual aberto')")
+    expect(page.locator("#rafManualCloudStatus")).to_contain_text("Manual aberto",timeout=20000)
     with page.expect_download() as result:
         page.locator("#rafManualDownload").click()
     assert result.value.path().read_bytes()==pdf
