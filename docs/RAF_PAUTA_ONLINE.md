@@ -7,3 +7,5 @@ Sem login ou chave solicitada ao usuário. O frontend usa somente a chave **publ
 - Consulta automática em outro PC sem pauta local; atualização a cada 5 segundos quando aba visível. Revisão condicional (compare-and-swap) impede sobrescrita acidental. Conflito mantém alterações na tela para exportação e requer abrir a versão online. Offline não confirma salvamento remoto. Não fechar aba com alterações pendentes.
 - O PDF online é obtido sob demanda, não gravado no IndexedDB local. O modo local, exportação e backups protegidos continuam disponíveis.
 - A tabela não contém dados reais de teste. O escopo é público intencionalmente; não constitui controle de acesso.
+
+- Classificação 3 (vermelho): Retirado de pauta. O código numérico é preservado; registros anteriores com código 3 passam a exibir este significado.
