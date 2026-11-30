@@ -11,3 +11,7 @@ Sem login ou chave solicitada ao usuário. O frontend usa somente a chave **publ
 - Classificação 3 (vermelho): Retirado de pauta. O código numérico é preservado; registros anteriores com código 3 passam a exibir este significado.
 
 - Classificação 5 (laranja): Pendência de regularização; a legenda antiga genérica Laranja é migrada na restauração de sessões. Legendas personalizadas continuam permitidas.
+
+
+## V3.0 Premium
+Identidade azul-marinho com acentos dourados, 51 recortes WebP originais, botões ilustrados, oito estados com símbolos distintos, indicadores quantitativos reais, estado vazio e acervo visual consultável. O modo expandido mantém a tabela e as classificações visíveis. Motor de sincronização, banco, PDF, certidões e atalhos existentes mantidos. As ilustrações são decorativas e não indicam situação oficial do PJe.

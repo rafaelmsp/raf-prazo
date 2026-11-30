@@ -32,6 +32,31 @@ try:
    pg.on('dialog',lambda d:d.accept())
    pg.goto(url)
    expect(pg.locator('#cloudBadge')).to_have_text('Nuvem vazia')
+  import hashlib
+  m=json.loads((root/'assets/pauta-premium/manifest.json').read_text(encoding='utf-8'))
+  assert len(m['assets'])==51
+  for asset in m['assets']:
+   data=(root/'assets/pauta-premium'/asset['path']).read_bytes()
+   assert len(data)==asset['bytes'] and hashlib.sha256(data).hexdigest()==asset['sha256']
+   assert data[:4]==b'RIFF' and data[8:12]==b'WEBP'
+  expect(a.locator('.metric-icon')).to_have_count(9)
+  assert a.locator('#upload').evaluate("b=>getComputedStyle(b,'::before').backgroundImage.includes('/assets/pauta-premium/importar.webp')")
+  assert a.evaluate("Array.from(document.querySelectorAll('.metric-icon')).every(i=>i.complete&&i.naturalWidth>0)")
+  expect(a.locator('#premiumEmpty')).to_be_visible()
+  assert a.locator('.brand-emblem').evaluate('(img)=>img.complete&&img.naturalWidth>0')
+  expect(a.locator('#quick button')).to_have_count(8)
+  a.locator('#visualGallery').click()
+  expect(a.locator('.art-gallery figure')).to_have_count(51)
+  a.locator('#proDialog button').first.click()
+  for w in [390,800,1440]:
+   a.set_viewport_size({'width':w,'height':850})
+   assert a.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),w
+   a.locator('#focusMode').click()
+   expect(a.locator('body')).to_have_class('pauta-premium focus-mode')
+   expect(a.locator('#quick')).to_be_visible()
+   assert a.locator('.sheet').bounding_box()['height']>100
+   a.locator('#focusMode').click()
+  a.set_viewport_size({'width':1440,'height':900})
   # Simulated successful PDF extraction; no real case or personal data.
   a.evaluate("""async data=>{rows=[{v:['01/01/2026 10:00','TESTE-001','Órgão fictício','','','','Sala 1',''],s:0,n:'',page:1}];source='fixture.pdf';pdfRef=await storeOriginal(new File([Uint8Array.from(data)],'fixture.pdf',{type:'application/pdf'}));rooms();render();pdfButton()}""",list(fixture_pdf))
   a.locator('#cloudPublish').click()
@@ -39,6 +64,7 @@ try:
   assert state['pdf_base64']==base64.b64encode(fixture_pdf).decode()
   c.locator('#cloudSync').click()
   expect(c.locator('#body')).to_contain_text('TESTE-001')
+  expect(c.locator('#premiumEmpty')).to_be_hidden()
   assert c.evaluate("pdfIO('get',pdfRef).then(async p=>Array.from(new Uint8Array(await p.blob.arrayBuffer())))")==list(fixture_pdf)
   a.evaluate("selected=rows[0];mark(2,false)")
   expect(a.locator('#cloudBadge')).to_have_text('Online')
