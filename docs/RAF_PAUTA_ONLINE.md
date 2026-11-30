@@ -9,3 +9,5 @@ Sem login ou chave solicitada ao usuário. O frontend usa somente a chave **publ
 - A tabela não contém dados reais de teste. O escopo é público intencionalmente; não constitui controle de acesso.
 
 - Classificação 3 (vermelho): Retirado de pauta. O código numérico é preservado; registros anteriores com código 3 passam a exibir este significado.
+
+- Classificação 5 (laranja): Pendência de regularização; a legenda antiga genérica Laranja é migrada na restauração de sessões. Legendas personalizadas continuam permitidas.

@@ -50,6 +50,11 @@ try:
   assert state['payload']['rows'][0]['s']==3
   c.locator('#cloudSync').click()
   expect(c.locator('#body')).to_contain_text('Retirado de pauta')
+  a.evaluate("selected=rows[0];mark(5,false)")
+  expect(a.locator('#cloudBadge')).to_have_text('Online')
+  assert state['payload']['rows'][0]['s']==5
+  c.locator('#cloudSync').click()
+  expect(c.locator('#body')).to_contain_text('Pendência de regularização')
   c.reload()
   expect(c.locator('#body')).to_contain_text('TESTE-001')
   a.locator('#clearAll').click()
