@@ -50,7 +50,12 @@ try:
   page.locator('#rafRemember').check()
   page.locator('#rafEnter').click()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','ready')
+  expect(page.locator('#rafUxHome')).to_be_visible()
   assert page.locator('.raf-ux-tile').count()==13
+  page.goto(url)
+  expect(page.locator('html')).to_have_attribute('data-raf-auth','ready')
+  expect(page.locator('#rafUxHome')).to_be_visible()
+  assert calls.count('login')==2
   assert page.evaluate("!!localStorage.getItem('raf-account-session-v1')")
   assert page.evaluate("!JSON.stringify(localStorage).includes('fixture-password-long')")
   page.goto(url+'pauta.html')

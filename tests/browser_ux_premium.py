@@ -32,6 +32,7 @@ def visit(browser,base,width):
     if page.locator("#rafTermsDialog").is_visible():
         page.locator("#rafTermsCheckbox").check()
         page.locator("#rafTermsAccept").click()
+    assert page.locator("#rafUxHome").is_visible(), "Visão Geral é a tela inicial"
     assert page.locator(".app.raf-ux-premium").count()==1
     assert page.locator("#calendar .day").count()==42,"Calendário original preservado"
     # Identidade visual: o menu não pode ocupar 246 px sem mostrar as legendas.

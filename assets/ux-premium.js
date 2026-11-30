@@ -297,7 +297,12 @@
       });
     }
     window.addEventListener('hashchange',syncHash);
-    syncHash();
+    // First visit or returning to the bare URL: the overview is the default.
+    // Explicit hashes and a library-to-calculator transfer remain authoritative.
+    let transfer=false;
+    try { transfer=!!sessionStorage.getItem('raf-prazo:library:intent:v1') || !!sessionStorage.getItem('raf-prazo:library:return:v1'); } catch(_){}
+    if(!location.hash && !transfer && !new URLSearchParams(location.search).has('calc')) showHome(false);
+    else syncHash();
   }
   if (document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();

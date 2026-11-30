@@ -33,7 +33,7 @@ def check(browser,url,width):
     page.route('**/rest/v1/raf_acesso_bases_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[]'))
     errors=[]
     page.on("pageerror",lambda err:errors.append(str(err)))
-    page.goto(url,wait_until="domcontentloaded")
+    page.goto(url+("?calc=1" if "?" not in url else "&calc=1"),wait_until="domcontentloaded")
     page.wait_for_function("window.RafPrazoLegal22?.getCurrent()")
     # Consentimento verdadeiro pela interface, não por manipulação de estado.
     if page.locator("#rafTermsDialog").is_visible():
