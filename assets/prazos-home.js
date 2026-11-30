@@ -130,6 +130,8 @@
     }
     document.querySelectorAll('a[href="prazos/"]').forEach(link =>
       link.addEventListener('click', preserve));
+    // Preserve the requested route before consuming the library handoff.
+    window.RAFInitialCalculator = !!getSession(INTENT_KEY) || !!getSession(RETURN_KEY) || (!!location.hash && location.hash!=='#inicio');
     restore();
     consumeIntent();
     applyNavigationHash();
