@@ -79,8 +79,9 @@
       '<h1>Seu espaço de trabalho jurídico, mais simples.</h1>',
       '<p>Confira pautas, registre o trabalho na Agenda e consulte os procedimentos, prazos e certidões em uma única central.</p>',
       '<div class="raf-ux-hero-stats"><span><strong id="rafUxTotalModels">27</strong> modelos de certidões</span>',
-      '<span><strong id="rafUxPautaModels">13</strong> modelos em Pauta</span></div></div>',
-      '<div class="raf-ux-section-head"><div><h2>Ferramentas de trabalho</h2><p>Selecione a atividade que deseja realizar.</p></div></div>',
+      '<span><strong id="rafUxPautaModels">13</strong> modelos em Pauta</span></div>',
+      '<div class="raf-ux-access"><span>Visão Geral aberta a todos. Os módulos internos exigem autorização.</span><a id="rafPublicLogin" href="login.html?next=index.html">Entrar na área restrita</a><button id="rafPublicLogout" type="button" hidden>Sair da conta RAF</button></div></div>',
+      '<div class="raf-ux-section-head"><div><h2>Ferramentas de trabalho</h2><p>Os cartões indicam quais ferramentas são livres e quais são restritas.</p></div></div>',
       '<div class="raf-ux-home-grid" id="rafUxHomeGrid"></div>',
       '<div class="raf-ux-activity-grid">',
       '<section class="raf-ux-activity-card" aria-labelledby="rafUxFavoritesTitle">',
@@ -99,6 +100,13 @@
       '</div></div>'
     ].join('');
     main.append(home);
+    const loginLink=$('rafPublicLogin'),logoutButton=$('rafPublicLogout');
+    function updateAccess(){const signedIn=Boolean(window.RAFAccount?.hasSession());loginLink.hidden=signedIn;logoutButton.hidden=!signedIn;}
+    logoutButton.addEventListener('click',async()=>{if(confirm('Encerrar sua sessão RAF?')){await window.RAFAccount.logout();updateAccess();}});
+    window.addEventListener('raf-account-logout',updateAccess);
+    window.addEventListener('storage',updateAccess);
+    updateAccess();
+    const restricted=new Set(['pauta','agenda','historyPauta','central','serventia','procedimentos']);
     const destinations = [
       {label:'RAF Pauta PRO 3.1',detail:'Importe o PDF, classifique os processos e sincronize a pauta online.',icon:'file',action:'pauta',keys:'pauta audiência pdf conferência',art:'assets/pauta-premium/hero-auditoria.webp'},
       {label:'RAF Agenda',detail:'Organize o expediente e consulte conferências pela data do trabalho ou da audiência.',icon:'calendar',action:'agenda',keys:'agenda expediente histórico audiência',art:'assets/pauta-premium/hero-calendario.webp'},
@@ -197,7 +205,10 @@
       const box=document.createElement('span');box.className='raf-ux-tile-icon';if(d.art){const im=document.createElement('img');im.src=d.art;im.alt='';im.loading='lazy';box.append(im);button.classList.add('raf-suite-feature')}else box.append(svg(d.icon));
       const title=document.createElement('strong');title.textContent=d.label;
       const subtitle=document.createElement('small');subtitle.textContent=d.detail;
-      button.append(box,title,subtitle,svg('arrow','raf-ux-tile-arrow'));
+      const badge=document.createElement('span');badge.className='raf-ux-access-badge';
+      badge.dataset.kind=restricted.has(d.action)?'private':d.action==='manual'?'protected':'public';
+      badge.textContent=restricted.has(d.action)?'🔒 Área restrita':d.action==='manual'?'🔒 PDF protegido':'Acesso livre';
+      button.append(box,title,subtitle,badge,svg('arrow','raf-ux-tile-arrow'));
       button.addEventListener('click',()=>action(d.action));
       $('rafUxHomeGrid').append(button);
     }
