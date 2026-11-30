@@ -1,0 +1,35 @@
+'use strict';
+(function(){
+const A=window.RAFAccount,$=id=>document.getElementById(id),base='https://ofzclrvndcsrevvyqufd.supabase.co/storage/v1/object/',bucket='raf-manual-privado/edicao-2026-11-10/',key='sb_publishable_zBlvKJqi0KDxCLnZBgM0Zg_pp28mfQ4';
+const SIZE=72288070,CHUNK=4194304,SHA='1f03e9032f0c0f983e6aaa0e1ab8af39461c831462d6eeac88373a6a41949bfe',PARTS=Math.ceil(SIZE/CHUNK),NAME='Manual_Operacional_2JEC_2026_113_paginas.pdf';
+const manifest=Object.freeze({version:1,size:SIZE,sha256:SHA,parts:PARTS});
+let objectUrl=null,selected=null,verified=false,busy=false,started=false,generation=0,controller=null;
+function path(i){return 'part-'+String(i).padStart(2,'0')+'.bin'}
+function status(t){$('rafManualCloudStatus').textContent=t}
+function feedback(t){$('rafManualFeedback').textContent=t}
+function progress(n){$('rafManualProgress').hidden=false;$('rafManualProgress').value=n}
+function check(g){if(g!==generation||!A.hasSession())throw Error('Sessão encerrada.')}
+function release(){if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}$('rafManualFrame').removeAttribute('src');for(const id of ['rafManualOpen','rafManualDownload','rafManualClear']){$(id).hidden=true;$(id).removeAttribute('href')}$('rafManualFrameBox').hidden=true;$('rafManualEmpty').hidden=false}
+function show(blob,name){release();objectUrl=URL.createObjectURL(blob);$('rafManualFrame').src=objectUrl+'#toolbar=1&navpanes=0&view=FitH';$('rafManualOpen').href=objectUrl;$('rafManualDownload').href=objectUrl;$('rafManualDownload').download=name.replace(/[\\/:*?"<>|]/g,'_');for(const id of ['rafManualOpen','rafManualDownload','rafManualClear'])$(id).hidden=false;$('rafManualFrameBox').hidden=false;$('rafManualEmpty').hidden=true}
+async function digest(blob){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(n=>n.toString(16).padStart(2,'0')).join('')}
+function setBusy(v){busy=v;for(const id of ['rafManualReload','rafManualChoose','rafManualClear'])$(id).disabled=v;$('rafManualPublish').disabled=v||!verified;if(!v)$('rafManualProgress').hidden=true}
+async function request(name,method='GET',body=null,type='',g=generation){
+ check(g);const a=await A.authorization();check(g);const timer=new AbortController(),abort=()=>timer.abort();controller?.signal.addEventListener('abort',abort,{once:true});const timeout=setTimeout(abort,90000);
+ try{const res=await fetch(base+(method==='GET'?'authenticated/':'')+bucket+name,{method,headers:{apikey:key,Authorization:'Bearer '+a.token,...(body?{'Content-Type':type,'x-upsert':'true','cache-control':'no-store'}:{})},body,signal:timer.signal,cache:'no-store'});if(!res.ok){let code='';try{const j=await res.json();code=String(j.statusCode||j.error||'')}catch{}const e=Error('Storage indisponível (HTTP '+res.status+').');e.missing=res.status===404||code==='404'||code==='NoSuchKey';throw e}
+ const b=method==='GET'?await res.blob():null;A.assertSession(a.version);check(g);return b
+ }finally{clearTimeout(timeout);controller?.signal.removeEventListener('abort',abort)}
+}
+function validManifest(x){return x&&x.version===1&&x.size===SIZE&&x.sha256===SHA&&x.parts===PARTS}
+async function loadCloud(){
+ if(busy)return;const g=++generation;controller=new AbortController();setBusy(true);status('Consultando o armazenamento privado…');progress(0);
+ try{let meta;try{meta=JSON.parse(await (await request('ready.json','GET',null,'',g)).text())}catch(e){if(e.missing){$('rafManualSetup').hidden=false;status('A edição original ainda precisa ser vinculada uma única vez.');return}throw e}if(!validManifest(meta))throw Error('Versão privada incompleta ou incompatível.');const chunks=[];
+ for(let i=0;i<PARTS;i++){status('Abrindo manual privado · '+(i+1)+'/'+PARTS);const part=await request(path(i),'GET',null,'',g);if(part.size!==Math.min(CHUNK,SIZE-i*CHUNK))throw Error('Parte do documento incompleta.');chunks.push(part);progress(100*(i+1)/PARTS)}
+ const pdf=new Blob(chunks,{type:'application/pdf'});if(await digest(pdf)!==SHA)throw Error('A integridade do PDF não foi confirmada.');check(g);show(pdf,NAME);$('rafManualSetup').hidden=true;status('Manual aberto · 113 páginas · conta RAF');feedback('Documento verificado. Nenhuma senha adicional é necessária.')
+ }catch(e){if(g===generation){status(e.message);$('rafManualSetup').hidden=false}}finally{if(g===generation)setBusy(false)}
+}
+async function selectFile(file){if(!file||busy||!A.hasSession())return;const g=generation;selected=null;verified=false;setBusy(true);try{if(file.size>120*1024*1024||new TextDecoder('ascii').decode(await file.slice(0,5).arrayBuffer())!=='%PDF-'){release();feedback('O arquivo selecionado não foi identificado como PDF válido ou excede o limite.');return}check(g);show(file,file.name||NAME);feedback('Arquivo selecionado · leitura exclusivamente local.');if(file.size===SIZE){feedback('Verificando se é a edição original de 113 páginas…');const sha=await digest(file);check(g);if(sha===SHA){selected=file;verified=true;$('rafManualSetup').hidden=false;feedback('Edição original confirmada. Clique em Vincular para disponibilizar no acesso restrito.');return}}feedback('Arquivo aberto localmente. Somente a edição original verificada pode ser vinculada.')}catch(e){if(g===generation)feedback(e.message)}finally{if(g===generation)setBusy(false)}}
+async function upload(){if(busy||!verified||!selected)return;if(!confirm('Vincular o manual original de 113 páginas ao Storage privado? Apenas contas RAF autorizadas poderão lê-lo.'))return;const g=++generation,file=selected;controller=new AbortController();setBusy(true);progress(0);try{if(!await A.verifyMember())throw Error('Conta não autorizada.');for(let i=0;i<PARTS;i++){status('Vinculando original · parte '+(i+1)+'/'+PARTS);await request(path(i),'POST',file.slice(i*CHUNK,Math.min(SIZE,(i+1)*CHUNK),'application/octet-stream'),'application/octet-stream',g);progress(100*(i+1)/PARTS)}await request('ready.json','POST',JSON.stringify(manifest),'application/json',g);check(g);status('Manual vinculado. Conferindo a cópia no armazenamento privado…');setBusy(false);await loadCloud()}catch(e){if(g===generation){status('Vinculação não concluída: '+e.message+' Selecione o original e tente novamente.');setBusy(false)}}}
+function init(){if(started)return;started=true;$('rafManualChoose').onclick=()=>$('rafManualFileInput').click();$('rafManualFileInput').onchange=e=>void selectFile(e.target.files?.[0]);$('rafManualClear').onclick=()=>{release();selected=null;verified=false;$('rafManualFileInput').value='';setBusy(false)};$('rafManualReload').onclick=()=>void loadCloud();$('rafManualPublish').onclick=()=>void upload();void loadCloud()}
+function revoke(){generation++;controller?.abort();selected=null;verified=false;release()}
+window.addEventListener('raf-account-logout',revoke);window.addEventListener('pagehide',revoke);document.addEventListener('raf-suite-ready',()=>{if(document.readyState!=='loading')init()});document.addEventListener('DOMContentLoaded',()=>{if(document.documentElement.dataset.rafAuth==='ready')init()});
+})();

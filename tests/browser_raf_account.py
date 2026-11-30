@@ -39,7 +39,7 @@ try:
   expect(page.locator('#rafUxHome')).to_be_visible()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
   assert page.locator('.raf-ux-tile').count()==13
-  assert page.locator('.raf-ux-access-badge[data-kind="private"]').count()==5
+  assert page.locator('.raf-ux-access-badge[data-kind="private"]').count()==6
   assert not calls
   page.goto(url+'prazos/')
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
@@ -115,7 +115,7 @@ try:
   assert page.url.endswith('pauta-publica.html')
   page.locator('#filter').select_option('3')
   expect(page.locator('#rows tr')).to_have_count(1)
-  for path in ['pauta.html?editar=1','agenda.html','central/','procedimentos/','serventia/']:
+  for path in ['pauta.html?editar=1','agenda.html','central/','procedimentos/','serventia/','manual.html']:
    page.goto(url+path)
    expect(page.locator('#rafLogin')).to_be_visible()
   # The backend rejects a valid login which is not an authorized member.
