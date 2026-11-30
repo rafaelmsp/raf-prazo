@@ -1,6 +1,6 @@
 'use strict';
 (function(){
-const A=window.RAFAccount,$=id=>document.getElementById(id),root=new URL('./',location.href),q=new URLSearchParams(location.search),allow=new Set(['','index.html','pauta.html','agenda.html','agenda-dezembro.html','acompanhamento.html','central/','central/index.html','prazos/','prazos/index.html','procedimentos/','procedimentos/index.html','serventia/','serventia/index.html']);
+const A=window.RAFAccount,$=id=>document.getElementById(id),root=new URL('./',location.href),q=new URLSearchParams(location.search),allow=new Set(['','index.html','manual.html','pauta.html','agenda.html','agenda-dezembro.html','acompanhamento.html','central/','central/index.html','prazos/','prazos/index.html','procedimentos/','procedimentos/index.html','serventia/','serventia/index.html']);
 function next(){try{const v=new URL(q.get('next')||'index.html',root);if(v.origin===root.origin&&v.pathname.startsWith(root.pathname)&&allow.has(v.pathname.slice(root.pathname.length))){if(v.pathname===root.pathname||v.pathname===root.pathname+'index.html'){if(!v.hash)v.hash='inicio'}return v.href}}catch{}return new URL('index.html#inicio',root).href}
 if(q.has('next')&&!q.get('next')&&!q.get('reason')){location.replace(new URL('index.html',root).href);return}
 const email=$('rafEmail'),pass=$('rafPassword'),remember=$('rafRemember'),enter=$('rafEnter'),status=$('rafLoginStatus'),show=$('rafShow');

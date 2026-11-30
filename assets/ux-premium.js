@@ -107,7 +107,7 @@
     window.addEventListener('raf-account-login',updateAccess);
     window.addEventListener('storage',updateAccess);
     updateAccess();
-    const restricted=new Set(['agenda','historyPauta','central','serventia','procedimentos']);
+    const restricted=new Set(['manual','agenda','historyPauta','central','serventia','procedimentos']);
     const destinations = [
       {label:'RAF Pauta PRO 3.1',detail:'Acompanhe a pauta atual sem login ou entre para conferir e editar.',icon:'file',action:'pauta',keys:'pauta audiência pdf conferência',art:'assets/pauta-premium/hero-auditoria.webp'},
       {label:'RAF Agenda',detail:'Organize o expediente e consulte conferências pela data do trabalho ou da audiência.',icon:'calendar',action:'agenda',keys:'agenda expediente histórico audiência',art:'assets/pauta-premium/hero-calendario.webp'},
@@ -117,7 +117,7 @@
       {label:'RAF Procedimentos',detail:'Navegação por fichas, decisões e checklists da base autorizada.',icon:'book',action:'procedimentos',keys:'procedimentos decisões pje checklist'},
       {label:'Calculadora de prazos',detail:'Informe o marco e confira o vencimento estimado.',icon:'calculator',action:'calc',keys:'contagem prazo dias úteis jec cpc'},
       {label:'Certidões do Dia a Dia',detail:'Modelos organizados por categoria, incluindo Pauta.',icon:'file',action:'certidoes',keys:'certidões modelos favoritos cartório pauta'},
-      {label:'Manual do 2º JEC',detail:'Consultar e baixar seu PDF local, sem envio pela internet.',icon:'book',action:'manual',keys:'manual operacional pdf estagiário serventia 2jec restrito download baixar'},
+      {label:'Manual do 2º JEC',detail:'Consulte as 113 páginas usando sua conta RAF, sem outra senha.',icon:'book',action:'manual',keys:'manual operacional pdf estagiário serventia 2jec restrito download baixar'},
       {label:'Balcão Virtual',detail:'Mensagens de atendimento para conferir e copiar.',icon:'messages',action:'balcao',keys:'atendimento frases teams'},
       {label:'Biblioteca de prazos',detail:'Consulte atos e fundamentos antes de calcular.',icon:'book',action:'library',keys:'atos fundamentos jec cpc'},
       {label:'Calendário judicial',detail:'Visualize dias contados e excluídos do cálculo.',icon:'calendar',action:'calendar',keys:'feriados datas recesso'},
@@ -168,7 +168,7 @@
         'Sua lista aparecerá aqui quando você copiar uma certidão nesta sessão.');
     }
     function action(key) {
-      const routes={pauta:'pauta.html',agenda:'agenda.html',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/',library:'prazos/'};if(routes[key]){if((key==='pauta'||restricted.has(key))&&window.RAFLoginModal){window.RAFLoginModal.open(routes[key],destinations.find(d=>d.action===key)?.label,key==='pauta');return;}window.location.assign(routes[key]);return;}
+      const routes={manual:'manual.html',pauta:'pauta.html',agenda:'agenda.html',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/',library:'prazos/'};if(routes[key]){if((key==='pauta'||restricted.has(key))&&window.RAFLoginModal){window.RAFLoginModal.open(routes[key],destinations.find(d=>d.action===key)?.label,key==='pauta');return;}window.location.assign(routes[key]);return;}
       const target = {
         calc:'navCalc',certidoes:'navCertidoes',balcao:'navBalcaoVirtual',manual:'navManual',
         calendar:'navCalendar',sources:'rafNewsOpen'
@@ -208,7 +208,7 @@
       const subtitle=document.createElement('small');subtitle.textContent=d.detail;
       const badge=document.createElement('span');badge.className='raf-ux-access-badge';
       badge.dataset.kind=d.action==='pauta'?'public':restricted.has(d.action)?'private':d.action==='manual'?'protected':'public';
-      badge.textContent=d.action==='pauta'?'Acompanhamento livre':restricted.has(d.action)?'🔒 Área restrita':d.action==='manual'?'🔒 PDF protegido':'Acesso livre';
+      badge.textContent=d.action==='pauta'?'Acompanhamento livre':restricted.has(d.action)?'🔒 Área restrita':d.action==='manual'?'🔒 Conta RAF':'Acesso livre';
       button.append(box,title,subtitle,badge,svg('arrow','raf-ux-tile-arrow'));
       button.addEventListener('click',()=>action(d.action));
       $('rafUxHomeGrid').append(button);

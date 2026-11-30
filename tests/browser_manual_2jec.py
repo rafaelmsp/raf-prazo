@@ -4,7 +4,9 @@ import http.server
 import pathlib
 import socketserver
 import threading
-from playwright.sync_api import sync_playwright
+import hashlib
+import json
+from playwright.sync_api import sync_playwright, expect
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 SHOT=ROOT/"tests"/"screenshots-premium"
@@ -48,31 +50,16 @@ def check(browser,base,width):
     uploads=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.on("request",lambda req: uploads.append(req.url) if req.method in ("POST","PUT","PATCH") else None)
+    page.route("**/storage/v1/object/authenticated/raf-manual-privado/**",lambda r:r.fulfill(status=404,content_type="application/json",body='{"statusCode":"404"}'))
     page.goto(base+"/#manual",wait_until="domcontentloaded")
-    page.locator("#navManual").wait_for()
-    page.wait_for_function("document.querySelector('#rafManualView') && !document.querySelector('#rafManualView').hidden")
-    if page.locator("#rafTermsDialog").is_visible():
-        page.locator("#rafTermsCheckbox").check()
-        page.locator("#rafTermsAccept").click()
+    page.wait_for_url("**/manual.html")
+    page.locator("#rafManualSetup").wait_for(state="visible")
     assert page.locator("#rafManualView").is_visible()
-    assert page.locator("#navManual").get_attribute("aria-label")=="Manual do 2º JEC"
     assert page.locator("#rafManualDownload").is_hidden()
     assert page.locator("#rafManualOpen").is_hidden()
     assert "Uso restrito" in page.locator("#rafManualView").inner_text()
-    assert page.locator("#rafManualHostedOpen").is_visible()
-    assert page.locator("#rafManualHostedDownload").is_visible()
-    uri="docs/Manual_Operacional_2JEC_113p_Protegido_por_Senha.pdf"
-    assert page.locator("#rafManualHostedOpen").get_attribute("href")==uri
-    assert page.locator("#rafManualHostedDownload").get_attribute("href")==uri
-    assert page.locator("#rafManualHostedDownload").get_attribute("download").endswith(".pdf")
-    assert "jec@123" not in page.content(), "Senha do PDF não deve estar na página pública"
-    head=page.request.head(base+"/"+uri)
-    assert head.status==200, "Documento criptografado publicado deve existir"
-    assert int(head.headers.get("content-length","0"))>20_000_000, "Arquivo PDF incompleto"
-    assert "application/pdf" in head.headers.get("content-type",""), "MIME PDF incorreto"
-
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"),"Manual deve ser responsivo"
-
+    assert "jec@123" not in page.content()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
     page.locator("#rafManualFileInput").set_input_files({
         "name":"Manual2JEC_teste.pdf","mimeType":"application/pdf","buffer":fixture_pdf()
     })
@@ -85,7 +72,7 @@ def check(browser,base,width):
     with page.expect_download() as result:
         page.locator("#rafManualDownload").click()
     assert result.value.suggested_filename=="Manual2JEC_teste.pdf"
-    assert not uploads,f"O Manual nunca deve enviar o documento pela rede: {uploads}"
+    assert not uploads,f"Selecionar arquivo local nunca deve enviar o documento: {uploads}"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"),"PDF provoca overflow"
     if width==390:
         SHOT.mkdir(exist_ok=True)
@@ -96,18 +83,59 @@ def check(browser,base,width):
     page.locator("#rafManualFileInput").set_input_files({
         "name":"nao_e_pdf.pdf","mimeType":"application/pdf","buffer":b"hello world"
     })
-    page.wait_for_function("document.querySelector('#rafManualFeedback').textContent.includes('não foi identificado como PDF')")
+    expect(page.locator("#rafManualFeedback")).to_contain_text("não foi identificado como PDF")
     assert "não foi identificado como PDF" in page.locator("#rafManualFeedback").inner_text()
     assert page.locator("#rafManualDownload").is_hidden()
     assert page.evaluate("""() => !Object.keys(localStorage).some(k=>k.includes('manual'))""")
 
     page.locator("#rafManualBack").click()
-    assert page.locator("#rafManualView").is_hidden()
-    assert page.locator("#due").count()==1
-    assert page.locator("#calendar .day").count()==42
+    page.wait_for_url("**/index.html")
+    page.locator("#rafUxHome").wait_for(state="visible")
     assert not errors,f"Erros de JavaScript: {errors}"
     print(f"MANUAL_LOCAL_OK {width}px: leitura, abertura, download, privacidade e retorno",flush=True)
     context.close()
+
+def cloud_check(browser,base):
+    context=browser.new_context(viewport={"width":1100,"height":800},accept_downloads=True)
+    page=context.new_page()
+    page.add_init_script("""sessionStorage.setItem('raf-account-session-v1',JSON.stringify({access_token:'fixture-token',refresh_token:'fixture-refresh',expires_at:4102444800,user_id:'00000000-0000-4000-8000-000000000001',remember:false}))""")
+    page.route('**/rest/v1/raf_suite_members_v1?*',lambda r:r.fulfill(status=200,content_type='application/json',body='[{"user_id":"00000000-0000-4000-8000-000000000001"}]'))
+    pdf=fixture_pdf()
+    sha=hashlib.sha256(pdf).hexdigest()
+    script=(ROOT/"assets"/"manual-conta.js").read_text().replace("SIZE=72288070",f"SIZE={len(pdf)}").replace("CHUNK=4194304","CHUNK=256").replace("1f03e9032f0c0f983e6aaa0e1ab8af39461c831462d6eeac88373a6a41949bfe",sha)
+    page.route("**/assets/manual-conta.js?*",lambda r:r.fulfill(status=200,content_type="application/javascript",body=script))
+    objects={}
+    def storage(route):
+        req=route.request
+        assert req.headers.get("authorization")=="Bearer fixture-token"
+        name=req.url.rsplit("/",1)[-1]
+        if req.method=="POST":
+            objects[name]=req.post_data_buffer
+            route.fulfill(status=200,content_type="application/json",body="{}")
+        elif name in objects:
+            route.fulfill(status=200,content_type="application/json" if name=="ready.json" else "application/octet-stream",body=objects[name])
+        else:
+            route.fulfill(status=404,content_type="application/json",body='{"statusCode":"404"}')
+    page.route("**/storage/v1/object/**/raf-manual-privado/**",storage)
+    page.route("**/storage/v1/object/raf-manual-privado/**",storage)
+    page.goto(base+"/manual.html")
+    page.locator("#rafManualSetup").wait_for(state="visible")
+    page.locator("#rafManualFileInput").set_input_files({"name":"original.pdf","mimeType":"application/pdf","buffer":pdf})
+    expect(page.locator("#rafManualPublish")).to_be_enabled()
+    assert not objects, "A seleção não envia sem confirmação"
+    page.on("dialog",lambda dialog:dialog.accept())
+    page.locator("#rafManualPublish").click()
+    expect(page.locator("#rafManualCloudStatus")).to_contain_text("Manual aberto",timeout=20000)
+    assert json.loads(objects["ready.json"])["sha256"]==sha
+    assert b"".join(v for k,v in sorted(objects.items()) if k.endswith(".bin"))==pdf
+    page.reload()
+    expect(page.locator("#rafManualCloudStatus")).to_contain_text("Manual aberto",timeout=20000)
+    with page.expect_download() as result:
+        page.locator("#rafManualDownload").click()
+    assert result.value.path().read_bytes()==pdf
+    assert page.locator("#rafManualSetup").is_hidden()
+    context.close()
+    print("MANUAL_CLOUD_OK: upload autorizado, reconstrução íntegra e reabertura sem senha adicional",flush=True)
 
 def main():
     with Server(("127.0.0.1",0),Handler) as server:
@@ -116,6 +144,7 @@ def main():
             browser=p.chromium.launch(headless=True)
             try:
                 for width in (360,390,1366):check(browser,f"http://127.0.0.1:{server.server_address[1]}",width)
+                cloud_check(browser,f"http://127.0.0.1:{server.server_address[1]}")
             finally:browser.close()
         server.shutdown()
 
