@@ -125,6 +125,14 @@ try:
   art_code=(root/'procedimentos/art.js').read_text(encoding='utf-8')
   expected=json.loads(re.search(r'const RAF_ART_HASHES=Object\.freeze\((\{.*?\})\);',art_code).group(1))
   assert len(expected)==47
+  published_manifest=json.loads((root/'procedimentos/assets/premium/manifest.json').read_text(encoding='utf-8'))
+  assert {a['arquivo']:a['sha256'] for a in published_manifest['assets']}==expected
+  for asset in published_manifest['assets']:
+   data=(root/'procedimentos/assets/premium'/asset['arquivo']).read_bytes()
+   assert len(data)==asset['bytes'] and hashlib.sha256(data).hexdigest()==asset['sha256']
+   assert data[:4]==b'RIFF' and data[8:12]==b'WEBP'
+  expect(page.locator('#artState')).to_have_text('47 artes publicadas')
+  assert page.evaluate("document.querySelector('.hero-art').src.includes('/assets/premium/') && document.querySelector('.hero-art').naturalWidth>0")
   fixture_art=(root/'serventia/assets/recuperadas/identidade/balanca.webp').read_bytes()
   digest=hashlib.sha256(fixture_art).hexdigest()
   fixture_code=art_code.replace(json.dumps(expected,ensure_ascii=False,separators=(',',':')),json.dumps({k:digest for k in expected},separators=(',',':')))
