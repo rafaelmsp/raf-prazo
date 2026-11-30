@@ -20,3 +20,4 @@ O painel público intercepta cartões e menu de módulos internos, além da pesq
 
 ## Pauta atual pública (somente leitura)
 O cartão RAF Pauta abre o editor se a sessão estiver autorizada; caso contrário abre pauta-publica.html. Uma projeção de banco expõe somente a sequência de classificações numéricas 0–7, revisão, estado e hora de atualização da pauta atual. Não contém identificadores, nomes, notas, PDF nem histórico. A projeção é atualizada pelo trigger da tabela privada, e a limpeza esvazia a projeção. Visitantes não podem gravar nela. O botão Entrar no editor abre o modal. A Agenda e o histórico mantêm autorização. A política anterior de acesso integral anônimo à pauta foi revogada no banco.
+O endereço histórico pauta.html também encaminha visitantes à visão pública. O parâmetro editar=1 força a entrada no editor. Nenhuma rota pública consulta as tabelas privadas de pauta integral ou histórico.

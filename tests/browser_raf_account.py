@@ -106,11 +106,16 @@ try:
   assert 'history' in calls
   second.on('dialog',lambda d:d.accept())
   second.locator('#rafSuiteLogout').click()
-  expect(page.locator('#rafLogin')).to_be_visible()
+  expect(page.locator('#rows tr')).to_have_count(4)
   expect(second.locator('#rafLogin')).to_be_visible()
   assert page.evaluate("!localStorage.getItem('raf-account-session-v1')")
   assert calls.count('login')==2
-  for path in ['pauta.html','agenda.html','central/','procedimentos/','serventia/']:
+  page.goto(url+'pauta.html')
+  expect(page.locator('#rows tr')).to_have_count(4)
+  assert page.url.endswith('pauta-publica.html')
+  page.locator('#filter').select_option('3')
+  expect(page.locator('#rows tr')).to_have_count(1)
+  for path in ['pauta.html?editar=1','agenda.html','central/','procedimentos/','serventia/']:
    page.goto(url+path)
    expect(page.locator('#rafLogin')).to_be_visible()
   # The backend rejects a valid login which is not an authorized member.
