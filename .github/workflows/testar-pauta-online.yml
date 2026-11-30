@@ -1,10 +1,10 @@
 name: RAF Pauta - sincronizacao online
 on:
   pull_request:
-    paths: ['pauta.html','assets/pauta-cloud.js','assets/pauta-premium.js','assets/pauta-premium.css','assets/pauta-premium/**','assets/pauta-history-*.js','agenda.html','agenda-dezembro.html','tests/browser_pauta_cloud.py','tests/browser_pauta_history.py','tests/browser_raf_account.py','assets/raf-account.js','assets/raf-account.css','.github/workflows/testar-pauta-online.yml']
+    paths: ['pauta.html','assets/pauta-cloud.js','assets/pauta-premium.js','assets/pauta-premium.css','assets/pauta-premium/**','assets/pauta-history-*.js','agenda.html','agenda-dezembro.html','tests/browser_pauta_cloud.py','tests/browser_pauta_history.py','tests/browser_raf_account.py','assets/raf-account.js','assets/raf-account.css','assets/raf-modal-login.js','assets/raf-modal-login.css','.github/workflows/testar-pauta-online.yml']
   push:
     branches: [main]
-    paths: ['pauta.html','assets/pauta-cloud.js','assets/pauta-premium.js','assets/pauta-premium.css','assets/pauta-premium/**','assets/pauta-history-*.js','agenda.html','agenda-dezembro.html','tests/browser_pauta_cloud.py','tests/browser_pauta_history.py','tests/browser_raf_account.py','assets/raf-account.js','assets/raf-account.css','.github/workflows/testar-pauta-online.yml']
+    paths: ['pauta.html','assets/pauta-cloud.js','assets/pauta-premium.js','assets/pauta-premium.css','assets/pauta-premium/**','assets/pauta-history-*.js','agenda.html','agenda-dezembro.html','tests/browser_pauta_cloud.py','tests/browser_pauta_history.py','tests/browser_raf_account.py','assets/raf-account.js','assets/raf-account.css','assets/raf-modal-login.js','assets/raf-modal-login.css','.github/workflows/testar-pauta-online.yml']
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --check assets/raf-account.js && node --check assets/pauta-cloud.js && node --check assets/pauta-premium.js && node --check assets/pauta-history-api.js && node --check assets/pauta-history-editor.js && node --check assets/pauta-history-agenda.js
+      - run: node --check assets/raf-modal-login.js && node --check assets/raf-account.js && node --check assets/pauta-cloud.js && node --check assets/pauta-premium.js && node --check assets/pauta-history-api.js && node --check assets/pauta-history-editor.js && node --check assets/pauta-history-agenda.js
       - run: python -m pip install 'playwright>=1.54,<2'
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser_pauta_cloud.py

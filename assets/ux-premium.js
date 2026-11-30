@@ -104,6 +104,7 @@
     function updateAccess(){const signedIn=Boolean(window.RAFAccount?.hasSession());loginLink.hidden=signedIn;logoutButton.hidden=!signedIn;}
     logoutButton.addEventListener('click',async()=>{if(confirm('Encerrar sua sessão RAF?')){await window.RAFAccount.logout();updateAccess();}});
     window.addEventListener('raf-account-logout',updateAccess);
+    window.addEventListener('raf-account-login',updateAccess);
     window.addEventListener('storage',updateAccess);
     updateAccess();
     const restricted=new Set(['pauta','agenda','historyPauta','central','serventia','procedimentos']);
@@ -167,7 +168,7 @@
         'Sua lista aparecerá aqui quando você copiar uma certidão nesta sessão.');
     }
     function action(key) {
-      const routes={pauta:'pauta.html',agenda:'agenda.html',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/',library:'prazos/'};if(routes[key]){window.location.assign(routes[key]);return;}
+      const routes={pauta:'pauta.html',agenda:'agenda.html',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/',library:'prazos/'};if(routes[key]){if(restricted.has(key)&&window.RAFLoginModal){window.RAFLoginModal.open(routes[key],destinations.find(d=>d.action===key)?.label);return;}window.location.assign(routes[key]);return;}
       const target = {
         calc:'navCalc',certidoes:'navCertidoes',balcao:'navBalcaoVirtual',manual:'navManual',
         calendar:'navCalendar',sources:'rafNewsOpen'

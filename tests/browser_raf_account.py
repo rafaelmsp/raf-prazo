@@ -51,8 +51,15 @@ try:
   if page.locator('#rafTermsDialog').is_visible():
    page.locator('#rafTermsCheckbox').check()
    page.locator('#rafTermsAccept').click()
+  page.locator('[data-ux-action="pauta"]').click()
+  expect(page.locator('#rafLoginModal')).to_be_visible()
+  expect(page.locator('#rafModalReason')).to_contain_text('RAF Pauta')
+  assert page.url==url
+  page.locator('#rafModalCancel').click()
+  expect(page.locator('#rafLoginModal')).to_be_hidden()
+  expect(page.locator('#rafUxHome')).to_be_visible()
   page.locator('#rafPublicLogin').click()
-  expect(page.locator('#rafLogin')).to_be_visible()
+  expect(page.locator('#rafLoginModal')).to_be_visible()
   assert not calls
   page.locator('#rafEmail').fill('fixture@example.test')
   page.locator('#rafPassword').fill('incorrect')
@@ -66,7 +73,9 @@ try:
   page.locator('#rafRemember').check()
   page.locator('#rafEnter').click()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
+  expect(page.locator('#rafLoginModal')).to_be_hidden()
   expect(page.locator('#rafUxHome')).to_be_visible()
+  expect(page.locator('#rafPublicLogout')).to_be_visible()
   assert page.locator('.raf-ux-tile').count()==13
   page.goto(url)
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
@@ -74,7 +83,7 @@ try:
   assert calls.count('login')==2
   assert page.evaluate("!!localStorage.getItem('raf-account-session-v1')")
   assert page.evaluate("!JSON.stringify(localStorage).includes('fixture-password-long')")
-  page.goto(url+'pauta.html')
+  page.locator('[data-ux-action="pauta"]').click()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','ready')
   expect(page.locator('#cloudBadge')).to_have_text('Nuvem vazia')
   page.reload()
@@ -101,6 +110,12 @@ try:
   page.locator('#rafEnter').click()
   expect(page.locator('#rafLoginStatus')).to_contain_text('não está autorizada')
   assert page.evaluate("!localStorage.getItem('raf-account-session-v1')")
+  page.goto(url)
+  page.locator('[data-ux-action="agenda"]').click()
+  expect(page.locator('#rafLoginModal')).to_be_visible()
+  expect(page.locator('#rafModalReason')).to_contain_text('RAF Agenda')
+  page.locator('#rafModalCancel').click()
+  expect(page.locator('#rafLoginModal')).to_be_hidden()
   b.close()
  print('Visão Geral e ferramentas livres abertas sem sessão; módulos internos, login, sessão e logout testados com fixtures.')
 finally:
