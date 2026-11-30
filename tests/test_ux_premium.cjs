@@ -17,8 +17,8 @@ test('Código JavaScript premium é sintaticamente válido',()=>{
 
 test('A interface nova está integrada ao aplicativo real e à biblioteca, sem duplicar template',()=>{
   assert.equal(html,template);
-  for(const asset of ['assets/ux-premium.css?v=4','assets/ux-premium-art.css?v=3.0',
-                       'assets/ux-premium.js?v=4.1','assets/certidoes.js?v=3.3'])
+  for(const asset of ['assets/ux-premium.css?v=4.2','assets/ux-premium-art.css?v=3.0',
+                       'assets/ux-premium.js?v=4.2','assets/certidoes.js?v=3.3'])
     assert.ok(html.includes(asset),asset);
   for(const asset of ['../assets/ux-premium-library.css?v=3.0','../assets/ux-premium-library.js?v=3.0'])
     assert.ok(lib.includes(asset),asset);

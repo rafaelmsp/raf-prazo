@@ -36,6 +36,22 @@ try:
   ctx.route('**/rest/v1/raf_pauta_historico_v1?*',history)
   page=ctx.new_page()
   page.goto(url)
+  expect(page.locator('#rafUxHome')).to_be_visible()
+  expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
+  assert page.locator('.raf-ux-tile').count()==13
+  assert page.locator('.raf-ux-access-badge[data-kind="private"]').count()==6
+  assert not calls
+  page.goto(url+'prazos/')
+  expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
+  assert not calls
+  page.goto(url+'acompanhamento.html')
+  expect(page.locator('#empty')).to_be_visible()
+  assert not calls
+  page.goto(url)
+  if page.locator('#rafTermsDialog').is_visible():
+   page.locator('#rafTermsCheckbox').check()
+   page.locator('#rafTermsAccept').click()
+  page.locator('#rafPublicLogin').click()
   expect(page.locator('#rafLogin')).to_be_visible()
   assert not calls
   page.locator('#rafEmail').fill('fixture@example.test')
@@ -49,11 +65,11 @@ try:
   page.locator('#rafShow').click()
   page.locator('#rafRemember').check()
   page.locator('#rafEnter').click()
-  expect(page.locator('html')).to_have_attribute('data-raf-auth','ready')
+  expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
   expect(page.locator('#rafUxHome')).to_be_visible()
   assert page.locator('.raf-ux-tile').count()==13
   page.goto(url)
-  expect(page.locator('html')).to_have_attribute('data-raf-auth','ready')
+  expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
   expect(page.locator('#rafUxHome')).to_be_visible()
   assert calls.count('login')==2
   assert page.evaluate("!!localStorage.getItem('raf-account-session-v1')")
@@ -74,7 +90,7 @@ try:
   expect(second.locator('#rafLogin')).to_be_visible()
   assert page.evaluate("!localStorage.getItem('raf-account-session-v1')")
   assert calls.count('login')==2
-  for path in ['pauta.html','agenda.html','central/','prazos/','procedimentos/','serventia/','acompanhamento.html']:
+  for path in ['pauta.html','agenda.html','central/','procedimentos/','serventia/']:
    page.goto(url+path)
    expect(page.locator('#rafLogin')).to_be_visible()
   # The backend rejects a valid login which is not an authorized member.
@@ -86,6 +102,6 @@ try:
   expect(page.locator('#rafLoginStatus')).to_contain_text('não está autorizada')
   assert page.evaluate("!localStorage.getItem('raf-account-session-v1')")
   b.close()
- print('Conta RAF: login recusado/aceito, sessão lembrada entre páginas, logout entre abas e cabeçalhos autenticados aprovados com fixtures.')
+ print('Visão Geral e ferramentas livres abertas sem sessão; módulos internos, login, sessão e logout testados com fixtures.')
 finally:
  server.shutdown()
