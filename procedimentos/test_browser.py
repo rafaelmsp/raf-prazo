@@ -16,10 +16,18 @@ try:
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(url+'procedimentos/')
   expect(page.locator('#statCards')).to_have_text('4')
+  expect(page.locator('#areaGrid button')).to_have_count(5)
+  expect(page.locator('#artGallery .gallery-card')).to_have_count(47)
+  page.locator('#collapseList').click()
+  expect(page.locator('#listControls')).to_be_hidden()
+  page.locator('#collapseList').click()
+  expect(page.locator('#listControls')).to_be_visible()
   expect(page.locator('#items button')).to_have_count(4)
   page.locator('#search').fill('tutela')
   expect(page.locator('#items button')).to_have_count(1)
   page.locator('#items button').click()
+  expect(page.locator('#detail meter')).to_be_visible()
+  expect(page.locator('#detail meter')).to_have_attribute('value','0')
   page.locator('[data-answer="sim"]').click()
   page.locator('[data-answer="nao"]').click()
   expect(page.locator('#detail .warning')).to_contain_text('pedido não apreciado')
@@ -94,11 +102,60 @@ try:
   page.unroute('**/assets/base-v6.enc?*')
   page.locator('#theme').click()
   expect(page.locator('html')).to_have_attribute('data-theme','dark')
+  page.locator('#visualSettings summary').first.click()
+  page.locator('#artZip').set_input_files({'name':'invalid.zip','mimeType':'application/zip','buffer':b'not a zip'})
+  expect(page.locator('#artMessage')).to_contain_text('Pacote recusado')
+  page.locator('#visualSettings summary').first.click()
   for w in [320,390,800,1440]:
    page.set_viewport_size({'width':w,'height':850})
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),w
+   if w<=760:
+    page.locator('#menuToggle').click()
+    expect(page.locator('#mainNav')).to_be_visible()
+    page.locator('#menuToggle').click()
+    expect(page.locator('#mainNav')).to_be_hidden()
    page.locator('#items button').first.click()
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),w
+  # A positive ZIP install/reload/removal uses 47 copies of a public fixture.
+  # The real package's exact SHA-256 values are fixed by art.js; the fixture
+  # overrides only those expected digests in an isolated test context.
+  import io,zipfile,re
+  pack_context=b.new_context(viewport={'width':390,'height':850})
+  art_page=pack_context.new_page()
+  art_code=(root/'procedimentos/art.js').read_text(encoding='utf-8')
+  expected=json.loads(re.search(r'const RAF_ART_HASHES=Object\.freeze\((\{.*?\})\);',art_code).group(1))
+  assert len(expected)==47
+  published_manifest=json.loads((root/'procedimentos/assets/premium/manifest.json').read_text(encoding='utf-8'))
+  assert {a['arquivo']:a['sha256'] for a in published_manifest['assets']}==expected
+  for asset in published_manifest['assets']:
+   data=(root/'procedimentos/assets/premium'/asset['arquivo']).read_bytes()
+   assert len(data)==asset['bytes'] and hashlib.sha256(data).hexdigest()==asset['sha256']
+   assert data[:4]==b'RIFF' and data[8:12]==b'WEBP'
+  expect(page.locator('#artState')).to_have_text('47 artes publicadas')
+  assert page.evaluate("document.querySelector('.hero-art').src.includes('/assets/premium/') && document.querySelector('.hero-art').naturalWidth>0")
+  fixture_art=(root/'serventia/assets/recuperadas/identidade/balanca.webp').read_bytes()
+  digest=hashlib.sha256(fixture_art).hexdigest()
+  fixture_code=art_code.replace(json.dumps(expected,ensure_ascii=False,separators=(',',':')),json.dumps({k:digest for k in expected},separators=(',',':')))
+  assert fixture_code!=art_code
+  art_page.route('**/art.js?v=3',lambda route:route.fulfill(status=200,content_type='application/javascript',body=fixture_code))
+  stream=io.BytesIO()
+  with zipfile.ZipFile(stream,'w',compression=zipfile.ZIP_DEFLATED) as z:
+   for k in expected:
+    z.writestr('RAF_Procedimentos_Artes_Premium/'+k,fixture_art)
+  art_page.goto(url+'procedimentos/')
+  art_page.locator('#visualSettings > summary').click()
+  art_page.locator('#artZip').set_input_files({'name':'fixture.zip','mimeType':'application/zip','buffer':stream.getvalue()})
+  expect(art_page.locator('#artState')).to_have_text('47 artes instaladas neste navegador')
+  expect(art_page.locator('#artMessage')).to_contain_text('47 artes originais instaladas')
+  assert art_page.evaluate("document.querySelector('.hero-art').src.startsWith('blob:')")
+  art_page.reload()
+  expect(art_page.locator('#artState')).to_have_text('47 artes instaladas neste navegador')
+  art_page.locator('#visualSettings > summary').click()
+  art_page.locator('#artReset').click()
+  expect(art_page.locator('#artState')).to_contain_text('Ícones de reserva')
+  art_page.reload()
+  expect(art_page.locator('#artState')).to_contain_text('Ícones de reserva')
+  pack_context.close()
   page.goto(url)
   expect(page.locator('#navRafProcedimentos')).to_have_count(1)
   expect(page.locator('#rafProcedimentosHome')).to_have_count(1)
