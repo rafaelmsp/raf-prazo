@@ -1,0 +1,364 @@
+{
+  "product": "RAF Pauta PRO",
+  "version": "3.0",
+  "assets": [
+    {
+      "path": "hero-tribunal.webp",
+      "sha256": "88d44f4bdbe21454b574aa3b73a0f281177ae2f8af1f2eeb794cd53f3947bc01",
+      "bytes": 65590,
+      "width": 1600,
+      "height": 206
+    },
+    {
+      "path": "hero-auditoria.webp",
+      "sha256": "a028e56d4089191c10a911209d2f732769ecbf520ecd0f7a2802ef4f3514158e",
+      "bytes": 12564,
+      "width": 305,
+      "height": 239
+    },
+    {
+      "path": "hero-importar.webp",
+      "sha256": "0160d680fdb546ea82621ee66a55de242fe790b021523bdf489027964fdb87da",
+      "bytes": 8190,
+      "width": 406,
+      "height": 180
+    },
+    {
+      "path": "hero-vazio.webp",
+      "sha256": "6ae78f0fe3d1ab5e3a9967f053e3a9ce1856749403fb91ab12afc9c14c2091cf",
+      "bytes": 8998,
+      "width": 373,
+      "height": 181
+    },
+    {
+      "path": "hero-indicadores.webp",
+      "sha256": "94d45e0ab2e02fde09409c13ffe2015bd9cc66ce818b8a9cd9d72f0c11229ae0",
+      "bytes": 7878,
+      "width": 388,
+      "height": 199
+    },
+    {
+      "path": "hero-calendario.webp",
+      "sha256": "626b7ba6461f7ab99ec94cd0339511afbfdf20645f087d8dc0053c1e125486c3",
+      "bytes": 10868,
+      "width": 271,
+      "height": 230
+    },
+    {
+      "path": "fundo-ondas.webp",
+      "sha256": "809af3ceb580f24394d25b28015921eaee1d913ba144b471270f48e197692a89",
+      "bytes": 4870,
+      "width": 322,
+      "height": 104
+    },
+    {
+      "path": "fundo-digital.webp",
+      "sha256": "37fc8f2229c1ccfb5be8e83d7df857bc991ac4eda40092cf025e879a1e889665",
+      "bytes": 5482,
+      "width": 289,
+      "height": 104
+    },
+    {
+      "path": "desfazer.webp",
+      "sha256": "86c15ec129b445ad061ce2e2bcac6bedc6301d07729a813d2d7944307abd5d64",
+      "bytes": 2572,
+      "width": 128,
+      "height": 127
+    },
+    {
+      "path": "refazer.webp",
+      "sha256": "8bfe9f6b8fbff49507018afd50b1c1818392b959e15dd8fc52ab184218429c5d",
+      "bytes": 2626,
+      "width": 127,
+      "height": 128
+    },
+    {
+      "path": "selecao.webp",
+      "sha256": "0973e80c70d86554c4c688018ba0717361f1cb642592913a9eb6cb58a1b3bb88",
+      "bytes": 3330,
+      "width": 128,
+      "height": 127
+    },
+    {
+      "path": "expandir.webp",
+      "sha256": "6f2b9aa86495ad4b756dcdb52d030794c4493396b887ef85314dfb21e9028733",
+      "bytes": 2736,
+      "width": 127,
+      "height": 128
+    },
+    {
+      "path": "recolher.webp",
+      "sha256": "5ee40dd5958bc4d7d4cb784a3295d491e34e94c49984457433931cd7ae07bf7a",
+      "bytes": 2706,
+      "width": 128,
+      "height": 123
+    },
+    {
+      "path": "backup.webp",
+      "sha256": "c9f9c7be0f0c4fea1f7b0d9d829d69d79bd1e0074cf89138ef2ad54207027c28",
+      "bytes": 3474,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "path": "restaurar.webp",
+      "sha256": "a2e709a9d9f4029a8a23ea1c0f028ff8281aba6908a083b8eeff8296bdffba79",
+      "bytes": 3402,
+      "width": 125,
+      "height": 128
+    },
+    {
+      "path": "sincronizar.webp",
+      "sha256": "2835f9c609ee3c1945980b0569b21a88462ec60bc7465fb5de6e2706cbe18a56",
+      "bytes": 3336,
+      "width": 128,
+      "height": 128
+    },
+    {
+      "path": "copiar.webp",
+      "sha256": "9bdfc80af0a34550f83be65e7606de05b248780fd1d17ed255e83fd67eff62ef",
+      "bytes": 2404,
+      "width": 125,
+      "height": 128
+    },
+    {
+      "path": "editar.webp",
+      "sha256": "7396c4695029325dff0ddd9031029d6ae1667381c2d9e1b29ef22bd9c362665b",
+      "bytes": 3156,
+      "width": 128,
+      "height": 124
+    },
+    {
+      "path": "comparar.webp",
+      "sha256": "b985143e80105017f9fabb7d0b9a30c1989884183efcfd77910e97010acf386b",
+      "bytes": 3348,
+      "width": 120,
+      "height": 128
+    },
+    {
+      "path": "checklist.webp",
+      "sha256": "408d4a44dd024458c38cd4b33823735b23027bce0767a7a7f743d919337544ee",
+      "bytes": 3798,
+      "width": 118,
+      "height": 128
+    },
+    {
+      "path": "historico.webp",
+      "sha256": "478e54dabc37a3c95414cf3aac6ee5c70e6f65dfcea3b01f1f0ab44eb511b0aa",
+      "bytes": 3078,
+      "width": 120,
+      "height": 128
+    },
+    {
+      "path": "divergencias.webp",
+      "sha256": "9e4cdc9cb06666edf5aaf97966e74f33effc93c9500e50b8820ab78980a3d868",
+      "bytes": 2846,
+      "width": 118,
+      "height": 128
+    },
+    {
+      "path": "exportar.webp",
+      "sha256": "8acf534dd9b1663d5392838e6f4f2cffca287327524afad2a737326803274c08",
+      "bytes": 3090,
+      "width": 124,
+      "height": 128
+    },
+    {
+      "path": "inicio.webp",
+      "sha256": "f8fc7bf126e7860ff0dfc852d7164c6e344a6f6a74658f0c1eb75a35b62dca64",
+      "bytes": 2070,
+      "width": 128,
+      "height": 99
+    },
+    {
+      "path": "pdf.webp",
+      "sha256": "006e105c861debd7d1a1629c849dac58ca067137ee924ccc55185672a4a2cba2",
+      "bytes": 2276,
+      "width": 128,
+      "height": 99
+    },
+    {
+      "path": "leitura.webp",
+      "sha256": "9c651496d69eb7e3669fabb51ae0d409ac779434c3ffaca3b4b6351c178874ab",
+      "bytes": 3918,
+      "width": 128,
+      "height": 99
+    },
+    {
+      "path": "conferencia.webp",
+      "sha256": "5173f8940499b8ab970cc03e1630e3f204f4ffd3ba2821e70751bc8c1319a76b",
+      "bytes": 2952,
+      "width": 128,
+      "height": 97
+    },
+    {
+      "path": "agenda.webp",
+      "sha256": "f0f27e751c19971a44d5d5d1921bc9a4569881e7b27f53c4764a2ddc654d70c8",
+      "bytes": 3080,
+      "width": 128,
+      "height": 97
+    },
+    {
+      "path": "certidao.webp",
+      "sha256": "14831cbd3d2251466f016043b25ed817719b86db6c4cda5b2a8c11270fd4757a",
+      "bytes": 2154,
+      "width": 128,
+      "height": 98
+    },
+    {
+      "path": "minuta.webp",
+      "sha256": "d14ddbcabda8e9fcd6a64a14e4a5d1e8ae33ff8b2c368fffeaf103254f120d3a",
+      "bytes": 2480,
+      "width": 128,
+      "height": 100
+    },
+    {
+      "path": "processos.webp",
+      "sha256": "284fb8448046f8fb5eee3b2dcc257e1c5f6c8a715c159e6f7f2bbb61e2be934a",
+      "bytes": 1926,
+      "width": 128,
+      "height": 99
+    },
+    {
+      "path": "pesquisa.webp",
+      "sha256": "c9ff716f1c82f2b5972e7442d50e6aea0994961daeb2f41337db3b231bf70881",
+      "bytes": 2130,
+      "width": 128,
+      "height": 99
+    },
+    {
+      "path": "filtro.webp",
+      "sha256": "6ba0086d6e380860e77a0a2fe1169238f9f2773331443f1185fe924b180e2575",
+      "bytes": 1868,
+      "width": 127,
+      "height": 104
+    },
+    {
+      "path": "importar.webp",
+      "sha256": "f6ac8e4e11f35a7d0011864cbb9308cdafd069fdd8e401c05ac9c0165c69b137",
+      "bytes": 2192,
+      "width": 128,
+      "height": 85
+    },
+    {
+      "path": "baixar.webp",
+      "sha256": "c29a1b1592ca5d9a0e07ada21ab255c5c12f6d1aea5be4eeea76fad3c166593b",
+      "bytes": 2098,
+      "width": 128,
+      "height": 84
+    },
+    {
+      "path": "lixeira.webp",
+      "sha256": "803d787af25190ad629ff32eee4a93c2947842079d109e1e41c9cc6f3697b214",
+      "bytes": 1944,
+      "width": 128,
+      "height": 86
+    },
+    {
+      "path": "configuracao.webp",
+      "sha256": "5e48d7daf49fc0d037251ba89ac4e6d51fba2914387158391df06cf49b269ad7",
+      "bytes": 2068,
+      "width": 128,
+      "height": 91
+    },
+    {
+      "path": "relatorio.webp",
+      "sha256": "1afb9383735c430b447b3f35c3a981f93fbf54807e912192cc1c921df743758b",
+      "bytes": 1910,
+      "width": 128,
+      "height": 82
+    },
+    {
+      "path": "estatisticas.webp",
+      "sha256": "b9d425d68fbae5d806bd6ec56d29ef8d8a8a9ffd2f12cf6e4602a724c5dac5c6",
+      "bytes": 2086,
+      "width": 128,
+      "height": 82
+    },
+    {
+      "path": "adicionar.webp",
+      "sha256": "0b84a377da21c90dcc77e7a7a3e03086b8f76a1a1bb896e543f58b16d9cba183",
+      "bytes": 2764,
+      "width": 128,
+      "height": 81
+    },
+    {
+      "path": "imprimir.webp",
+      "sha256": "10a6a9c27c004f9b1a8b41ec631ee08bfbb510ed4c19d5dceddc417bfe950cae",
+      "bytes": 1982,
+      "width": 128,
+      "height": 83
+    },
+    {
+      "path": "ajuda.webp",
+      "sha256": "0e59f87b2af9600b91def89e2a5b903f55039a95aa1ca71ea56caff76a409d30",
+      "bytes": 3432,
+      "width": 128,
+      "height": 85
+    },
+    {
+      "path": "info.webp",
+      "sha256": "6bc0cfbe68fe748611a1fe6dbd92d5663840c897eb9d49d7448f5e186eed482d",
+      "bytes": 2384,
+      "width": 128,
+      "height": 84
+    },
+    {
+      "path": "status-1.webp",
+      "sha256": "ff06fe18fece67b7e278632a7ed74c8ed1cbad0a29412e68bcef18fe0502ee20",
+      "bytes": 514,
+      "width": 64,
+      "height": 46
+    },
+    {
+      "path": "status-2.webp",
+      "sha256": "0cec2792b1bd8c6099eb6f25520d7d32bcc08daa9f0d3fafb3b122e02ee464ce",
+      "bytes": 718,
+      "width": 56,
+      "height": 51
+    },
+    {
+      "path": "status-5.webp",
+      "sha256": "1c0fc788394d2e793665809e35f8da19375a9ecbfa3bd5de25e65ac3c585643c",
+      "bytes": 494,
+      "width": 50,
+      "height": 52
+    },
+    {
+      "path": "status-3.webp",
+      "sha256": "04aea0a529b56a685e79ef274b1486a8b736415f46967263b7c25c7afe31298f",
+      "bytes": 958,
+      "width": 54,
+      "height": 51
+    },
+    {
+      "path": "status-6.webp",
+      "sha256": "e0630821b23372b98fe232d425f42f34cc6a2c25305cf1a207ae20af6dde2b8a",
+      "bytes": 1398,
+      "width": 62,
+      "height": 53
+    },
+    {
+      "path": "status-7.webp",
+      "sha256": "9068241f226959c07990353fe36c3b82bc8355cd0d2dffa9f37cfc3e380fb424",
+      "bytes": 920,
+      "width": 56,
+      "height": 52
+    },
+    {
+      "path": "status-4.webp",
+      "sha256": "94e96733762bc0f9d716f2acc7fed5408da7fd2896f45d1e47482ecb6529813c",
+      "bytes": 610,
+      "width": 57,
+      "height": 52
+    },
+    {
+      "path": "status-0.webp",
+      "sha256": "2bfc22455038dde145a14a11ca6591fe9accd325609f838b5d2afa26c9657d41",
+      "bytes": 734,
+      "width": 64,
+      "height": 49
+    }
+  ],
+  "note": "Recortes dos mosaicos gerados; dimensões nativas após recorte, reduzidas para uso web. Rótulos e controles permanecem em HTML."
+}
