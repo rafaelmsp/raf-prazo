@@ -7,7 +7,9 @@ let crest=crestDefault;try{crest=localStorage.getItem('raf-pje-crest-v2')||crest
 const columns=['Data','Processo','Órgão julgador','Partes','Classe','Tipo de audiência','Sala','Situação'];
 const key=r=>{const s=String(r.v[0]||'');const m=s.match(/(\d{2})\/(\d{2})\/(\d{2,4})\s+(\d{2}:\d{2})/);return m?(m[3].length===2?'20'+m[3]:m[3])+m[2]+m[1]+m[4]:s};
 function open(){
- const d=modal('Visualizar pauta — padrão PJe');d.classList.add('report-dialog');
+ const d=modal('Visualizar pauta — padrão PJe');d.classList.add('report-dialog','pje-viewer');
+ d.style.cssText='width:min(1280px,96vw);max-width:96vw;max-height:94vh;box-sizing:border-box;';
+ const viewerStyle=el('style','');viewerStyle.textContent='#proDialog.pje-viewer .pje-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;padding:6px;border:1px solid #cbd5e1;border-radius:8px;background:#eef3f8;color:#18314e}#proDialog.pje-viewer .pje-toolbar button{padding:6px 10px}#proDialog.pje-viewer .pje-toolbar output{min-width:52px;text-align:center;font-weight:700}#proDialog.pje-viewer .report-preview{display:block;width:100%;height:56vh;min-height:220px;box-sizing:border-box}#proDialog.pje-viewer.pje-max{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;display:flex;flex-direction:column;overflow:auto;padding:12px!important}#proDialog.pje-viewer.pje-max .report-preview{flex:1 0 220px;height:auto;min-height:220px}#proDialog.pje-viewer.pje-max .report-options{flex:none}';d.append(viewerStyle);
  const panel=el('div','');panel.className='report-options';d.append(panel);
  function select(label,opts){const l=el('label',label),s=document.createElement('select');opts.forEach(([v,t])=>s.add(new Option(t,v)));l.append(s);panel.append(l);return s}
  function check(label,initial){const l=el('label',''),c=document.createElement('input');c.type='checkbox';c.checked=initial;l.className='report-check';l.append(c,document.createTextNode(label));panel.append(l);return c}
@@ -20,13 +22,34 @@ function open(){
  const info=el('p','');d.append(info);
  const frame=document.createElement('iframe');frame.className='report-preview';frame.title='Prévia da pauta para impressão';d.append(frame);
  const warning=el('p','');d.append(warning);
+ const toolbar=el('div','');toolbar.className='pje-toolbar';frame.before(toolbar);
+ let zoomMode='fit',zoom=1;
+ function toolButton(label,fn){const b=el('button',label);b.type='button';b.onclick=fn;toolbar.append(b);return b}
+ const minus=toolButton('−',()=>{zoomMode='manual';zoom=Math.max(.25,zoom-.1);applyZoom()});minus.title='Reduzir zoom';
+ const zoomLabel=document.createElement('output');toolbar.append(zoomLabel);
+ const plus=toolButton('+',()=>{zoomMode='manual';zoom=Math.min(2,zoom+.1);applyZoom()});plus.title='Aumentar zoom';
+ toolButton('Ajustar largura',()=>{zoomMode='fit';applyZoom()});
+ toolButton('Página inteira',()=>{zoomMode='page';applyZoom()});
+ toolButton('100%',()=>{zoomMode='manual';zoom=1;applyZoom()});
+ const max=toolButton('⛶ Maximizar',()=>{const active=d.classList.toggle('pje-max');max.textContent=active?'↙ Restaurar':'⛶ Maximizar';max.setAttribute('aria-pressed',String(active));requestAnimationFrame(applyZoom)});max.setAttribute('aria-pressed','false');
+ function applyZoom(){
+  if(!ready)return;const doc=frame.contentDocument;if(!doc)return;
+  const width=297*96/25.4,height=210*96/25.4;
+  if(zoomMode==='fit')zoom=Math.min(1.5,Math.max(.25,(frame.clientWidth-40)/width));
+  if(zoomMode==='page')zoom=Math.min(1.5,Math.max(.25,Math.min((frame.clientWidth-40)/width,(frame.clientHeight-28)/height)));
+  doc.documentElement.style.setProperty('--preview-zoom',String(zoom));
+  zoomLabel.textContent=Math.round(zoom*100)+'%';
+ }
+ const observer=new ResizeObserver(()=>applyZoom());observer.observe(frame);
+ d.addEventListener('close',()=>{observer.disconnect();d.classList.remove('pje-max','pje-viewer');d.style.cssText='';},{once:true});
+
  const selectRows=()=>rows.filter(r=>(!room.value||String(r.v[6]||'Sem sala')===room.value)&&(status.value==='all'||(status.value==='confirmed'?r.s===1:![3,4].includes(r.s)))).slice().sort((a,b)=>key(a).localeCompare(key(b)));
  function build(list,group){
  const dates=[...new Set(list.map(r=>String(r.v[0]||'').split(' ')[0]))].sort((a,b)=>key({v:[a+' 00:00']}).localeCompare(key({v:[b+' 00:00']})));
  const groups=group?[...new Set(list.map(r=>String(r.v[6]||'Sem sala')))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true})).map(n=>[n,list.filter(r=>String(r.v[6]||'Sem sala')===n)]):[[room.value,list]];
  const emitted=new Date().toLocaleString('pt-BR');
  const sections=groups.map(([name,items])=>'<section><header><div class="brand">'+(symbol.checked?'<img src="'+esc(crest)+'" alt="Brasão Nacional" referrerpolicy="no-referrer">':'')+'<div>Processo Judicial Eletrônico<br>Pauta de Audiência'+(name?' — '+esc(name):'')+'</div></div><small>Emitido em: '+esc(emitted)+'</small></header><div class="criteria">Todas as expressões:<br>Data inicial: '+esc(dates[0]||'Não informada')+'<br>Data final: '+esc(dates[dates.length-1]||'Não informada')+'<br>Classificado por: Data crescente'+(name?'<br>Sala: '+esc(name):'')+'</div><table><colgroup>'+[8.5,13.3,22,21.9,7.6,7.6,7.6,11.5].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead><tr>'+columns.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+items.map(r=>'<tr>'+columns.map((_,i)=>'<td'+(i===3?' class="parties"':'')+'>'+esc(docs.checked?String(r.v[i]??''):maskText(String(r.v[i]??'')))+'</td>').join('')+'</tr>').join('')+'</tbody></table></section>').join('');
- return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pauta RAF — '+esc(room.value||'Geral')+'</title><style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;background:white;color:black;font:8pt Arial,sans-serif}section.sheet-page{position:relative;width:297mm;height:210mm;padding:14mm 10mm 16mm 20mm;box-sizing:border-box;background:#fff;break-after:page;page-break-after:always}.continuation-page header{border-bottom:0;margin-bottom:6mm}section.sheet-page:last-child{break-after:auto;page-break-after:auto}.sheet-page .page-footer{position:absolute;left:20mm;right:10mm;bottom:5mm;height:9mm;border-top:0.25mm solid #aaa;text-align:center;padding-top:2mm;font:10pt Arial;color:#000}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #333;padding-bottom:2mm;margin-bottom:2mm}.brand{display:flex;align-items:center;gap:2mm;font-size:15pt;line-height:1.4}.brand img{width:22mm;height:24mm;object-fit:contain}small{font-size:7pt}.notice{font-size:7pt;margin:1mm 0 2mm}.criteria{line-height:1.45;margin:2mm 0 4mm}table{border-collapse:collapse;width:calc(100% - 0.5mm);max-width:100%;table-layout:fixed;font-size:8pt;box-sizing:border-box}thead{display:table-header-group}th,td{border:1px solid #222;padding:1.5mm 1mm;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;line-height:1.12}th{background:#e5e5e5;font-weight:normal;vertical-align:middle}td.parties{text-align:left}tr{break-inside:avoid;page-break-inside:avoid}footer{margin-top:8mm;border-top:1px solid #aaa;padding-top:2mm;font-size:7pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@media print{html,body{margin:0;padding:0;width:297mm}.sheet-page{margin:0;box-shadow:none}}@media screen{body{background:#e2e8f0;padding:12px;min-width:297mm}.sheet-page{margin:0 auto 12px;box-shadow:0 1px 6px #0003}}</style></head><body>'+sections+'</body></html>';
+ return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pauta RAF — '+esc(room.value||'Geral')+'</title><style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;background:white;color:black;font:8pt Arial,sans-serif}section.sheet-page{position:relative;width:297mm;height:210mm;padding:14mm 10mm 16mm 20mm;box-sizing:border-box;background:#fff;break-after:page;page-break-after:always}.continuation-page header{border-bottom:0;margin-bottom:6mm}section.sheet-page:last-child{break-after:auto;page-break-after:auto}.sheet-page .page-footer{position:absolute;left:20mm;right:10mm;bottom:5mm;height:9mm;border-top:0.25mm solid #aaa;text-align:center;padding-top:2mm;font:10pt Arial;color:#000}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #333;padding-bottom:2mm;margin-bottom:2mm}.brand{display:flex;align-items:center;gap:2mm;font-size:15pt;line-height:1.4}.brand img{width:22mm;height:24mm;object-fit:contain}small{font-size:7pt}.notice{font-size:7pt;margin:1mm 0 2mm}.criteria{line-height:1.45;margin:2mm 0 4mm}table{border-collapse:collapse;width:calc(100% - 0.5mm);max-width:100%;table-layout:fixed;font-size:8pt;box-sizing:border-box}thead{display:table-header-group}th,td{border:1px solid #222;padding:1.5mm 1mm;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;line-height:1.12}th{background:#e5e5e5;font-weight:normal;vertical-align:middle}td.parties{text-align:left}tr{break-inside:avoid;page-break-inside:avoid}footer{margin-top:8mm;border-top:1px solid #aaa;padding-top:2mm;font-size:7pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@media print{html,body{margin:0;padding:0;width:297mm}.sheet-page{margin:0;box-shadow:none}}@media screen{body{background:#e2e8f0;padding:12px;min-width:0}.sheet-page{zoom:var(--preview-zoom,1);margin:0 auto 12px;box-shadow:0 1px 6px #0003}}</style></head><body>'+sections+'</body></html>';
  }
  let generation=0,ready=false;
  function paginate(doc){
@@ -72,7 +95,7 @@ function open(){
     if(doc.fonts)await doc.fonts.ready;
     if(token!==generation)return;
     paginate(doc);
-    ready=true;print.disabled=!list.length;download.disabled=!list.length;
+    ready=true;applyZoom();print.disabled=!list.length;download.disabled=!list.length;
     info.textContent=list.length+' audiência(s) · '+doc.querySelectorAll('.sheet-page').length+' página(s).';
    }catch(e){if(token===generation)warning.textContent='Não foi possível paginar: '+e.message;}
   };
