@@ -26,12 +26,59 @@ function open(){
  const groups=group?[...new Set(list.map(r=>String(r.v[6]||'Sem sala')))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true})).map(n=>[n,list.filter(r=>String(r.v[6]||'Sem sala')===n)]):[[room.value,list]];
  const emitted=new Date().toLocaleString('pt-BR');
  const sections=groups.map(([name,items])=>'<section><header><div class="brand">'+(symbol.checked?'<img src="'+esc(crest)+'" alt="Brasão Nacional" referrerpolicy="no-referrer">':'')+'<div>Processo Judicial Eletrônico<br>Pauta de Audiência'+(name?' — '+esc(name):'')+'</div></div><small>Emitido em: '+esc(emitted)+'</small></header><div class="criteria">Todas as expressões:<br>Data inicial: '+esc(dates[0]||'Não informada')+'<br>Data final: '+esc(dates[dates.length-1]||'Não informada')+'<br>Classificado por: Data crescente'+(name?'<br>Sala: '+esc(name):'')+'</div><table><colgroup>'+[8.5,13.3,22,21.9,7.6,7.6,7.6,11.5].map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead><tr>'+columns.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+items.map(r=>'<tr>'+columns.map((_,i)=>'<td'+(i===3?' class="parties"':'')+'>'+esc(docs.checked?String(r.v[i]??''):maskText(String(r.v[i]??'')))+'</td>').join('')+'</tr>').join('')+'</tbody></table></section>').join('');
- return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pauta RAF — '+esc(room.value||'Geral')+'</title><style>@page{size:A4 landscape;margin:14mm 10mm 16mm 20mm;@bottom-center{content:counter(page);font:10pt Arial;vertical-align:bottom;padding-bottom:3mm}}*{box-sizing:border-box}body{margin:0;background:white;color:black;font:8pt Arial,sans-serif}section+section{break-before:page}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #333;padding-bottom:2mm;margin-bottom:2mm}.brand{display:flex;align-items:center;gap:2mm;font-size:15pt;line-height:1.4}.brand img{width:22mm;height:24mm;object-fit:contain}small{font-size:7pt}.notice{font-size:7pt;margin:1mm 0 2mm}.criteria{line-height:1.45;margin:2mm 0 4mm}table{border-collapse:separate;border-spacing:0;border:1px solid #222;width:100%;max-width:100%;table-layout:fixed;font-size:8pt;box-sizing:border-box}thead{display:table-header-group}th,td{border:0;border-right:1px solid #222;border-bottom:1px solid #222;padding:1.5mm 1mm;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;line-height:1.12}th:last-child,td:last-child{border-right:0}tbody tr:last-child td{border-bottom:0}th{background:#e5e5e5;font-weight:normal;vertical-align:middle}td.parties{text-align:left}tr{break-inside:avoid;page-break-inside:avoid}footer{margin-top:8mm;border-top:1px solid #aaa;padding-top:2mm;font-size:7pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@media print{table{width:calc(100% - 0.6mm);max-width:calc(100% - 0.6mm)}.page-rule{position:fixed;left:0;right:0;bottom:-5mm;height:0;border-top:0.3mm solid #b5b5b5;display:block}}@media screen{body{padding:16px;min-width:760px}.page-rule{display:none}}</style></head><body><div class="page-rule" aria-hidden="true"></div>'+sections+'</body></html>';
+ return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pauta RAF — '+esc(room.value||'Geral')+'</title><style>@page{size:A4 landscape;margin:0}*{box-sizing:border-box}body{margin:0;background:white;color:black;font:8pt Arial,sans-serif}section.sheet-page{position:relative;width:297mm;height:210mm;padding:14mm 10mm 16mm 20mm;box-sizing:border-box;background:#fff;break-after:page;page-break-after:always}section.sheet-page:last-child{break-after:auto;page-break-after:auto}.sheet-page .page-footer{position:absolute;left:20mm;right:10mm;bottom:5mm;height:9mm;border-top:0.25mm solid #aaa;text-align:center;padding-top:2mm;font:10pt Arial;color:#000}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #333;padding-bottom:2mm;margin-bottom:2mm}.brand{display:flex;align-items:center;gap:2mm;font-size:15pt;line-height:1.4}.brand img{width:22mm;height:24mm;object-fit:contain}small{font-size:7pt}.notice{font-size:7pt;margin:1mm 0 2mm}.criteria{line-height:1.45;margin:2mm 0 4mm}table{border-collapse:collapse;width:calc(100% - 0.5mm);max-width:100%;table-layout:fixed;font-size:8pt;box-sizing:border-box}thead{display:table-header-group}th,td{border:1px solid #222;padding:1.5mm 1mm;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;line-height:1.12}th{background:#e5e5e5;font-weight:normal;vertical-align:middle}td.parties{text-align:left}tr{break-inside:avoid;page-break-inside:avoid}footer{margin-top:8mm;border-top:1px solid #aaa;padding-top:2mm;font-size:7pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@media print{html,body{margin:0;padding:0;width:297mm}.sheet-page{margin:0;box-shadow:none}}@media screen{body{background:#e2e8f0;padding:12px;min-width:297mm}.sheet-page{margin:0 auto 12px;box-shadow:0 1px 6px #0003}}</style></head><body>'+sections+'</body></html>';
  }
- function refresh(){const list=selectRows();const pending=list.filter(r=>r.s!==1).length;info.textContent=list.length+' audiência(s) no recorte. Datas e situação conforme importação.';warning.textContent=pending?'Atenção: '+pending+' registro(s) deste recorte não estão classificados como Consta na pauta. A emissão não altera a pauta oficial.':'';frame.srcdoc=build(list,layout.value==='group');print.disabled=!list.length;download.disabled=!list.length}
- async function printCurrent(){const doc=frame.contentDocument; if(!doc)return; const imgs=[...doc.images];await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));if(symbol.checked&&imgs.some(i=>!i.naturalWidth)){alert('Brasão indisponível. Verifique a conexão ou desmarque a opção antes de imprimir.');return}frame.contentWindow.focus();frame.contentWindow.print()}
+ let generation=0,ready=false;
+ function paginate(doc){
+  const originals=Array.from(doc.body.querySelectorAll('section'));
+  doc.body.replaceChildren();
+  let pageNo=0;
+  for(const original of originals){
+   const sourceTable=original.querySelector('table');
+   const sourceRows=Array.from(sourceTable.tBodies[0].rows);
+   let page,table,body,footer;
+   function newPage(){
+    page=doc.createElement('section');page.className='sheet-page';
+    page.append(original.querySelector('header').cloneNode(true),original.querySelector('.criteria').cloneNode(true));
+    table=sourceTable.cloneNode(true);body=table.tBodies[0];body.replaceChildren();page.append(table);
+    footer=doc.createElement('div');footer.className='page-footer';footer.textContent=String(++pageNo);page.append(footer);
+    doc.body.append(page);
+   }
+   function fits(){return table.getBoundingClientRect().bottom <= footer.getBoundingClientRect().top-8}
+   newPage();
+   for(const sourceRow of sourceRows){
+    const row=sourceRow.cloneNode(true);body.append(row);
+    if(!fits()){
+     row.remove();
+     if(body.rows.length===0)throw Error('Uma audiência contém texto demais para uma página A4.');
+     newPage();body.append(row);
+     if(!fits())throw Error('Uma audiência contém texto demais para uma página A4.');
+    }
+   }
+  }
+ }
+ function refresh(){
+  const token=++generation,list=selectRows();ready=false;print.disabled=true;download.disabled=true;
+  const pending=list.filter(r=>r.s!==1).length;
+  info.textContent=list.length+' audiência(s) no recorte. Datas e situação conforme importação.';
+  warning.textContent=pending?'Atenção: '+pending+' registro(s) deste recorte não estão classificados como Consta na pauta. A emissão não altera a pauta oficial.':'';
+  frame.onload=async()=>{
+   if(token!==generation)return;
+   try{
+    const doc=frame.contentDocument;
+    await Promise.all(Array.from(doc.images).map(i=>i.decode().catch(()=>{})));
+    if(doc.fonts)await doc.fonts.ready;
+    if(token!==generation)return;
+    paginate(doc);
+    ready=true;print.disabled=!list.length;download.disabled=!list.length;
+    info.textContent=list.length+' audiência(s) · '+doc.querySelectorAll('.sheet-page').length+' página(s).';
+   }catch(e){if(token===generation)warning.textContent='Não foi possível paginar: '+e.message;}
+  };
+  frame.srcdoc=build(list,layout.value==='group');
+ }
+ async function printCurrent(){if(!ready)return;const doc=frame.contentDocument;if(!doc)return;const imgs=[...doc.images];await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));if(symbol.checked&&imgs.some(i=>!i.naturalWidth)){alert('Brasão indisponível. Verifique a conexão ou desmarque a opção antes de imprimir.');return}frame.contentWindow.focus();frame.contentWindow.print()}
  const print=action(d,'Imprimir / salvar PDF',printCurrent);print.className='primary';
- const download=action(d,'Salvar HTML da pauta',()=>dl('Pauta-RAF-'+(room.value||'Geral').replace(/[^a-zA-Z0-9_-]/g,'-')+'.html',build(selectRows(),layout.value==='group'),'text/html;charset=utf-8'));
+ const download=action(d,'Salvar HTML da pauta',()=>{if(ready)dl('Pauta-RAF-'+(room.value||'Geral').replace(/[^a-zA-Z0-9_-]/g,'-')+'.html','<!doctype html>'+frame.contentDocument.documentElement.outerHTML,'text/html;charset=utf-8')});
  panel.addEventListener('change',refresh);refresh();
 }
 const top=document.getElementById('reportTop');if(top&&!document.getElementById('pjePreview')){const b=el('button','Visualizar pauta por sala');b.id='pjePreview';b.type='button';b.onclick=open;top.before(b);top.onclick=open;top.textContent='▤ Gerar PDF (PJe)';}
