@@ -62,3 +62,12 @@ body.aud-expanded .aud-workspace{padding:0}
 .aud-original .aud-row-pendente .aud-rownum{border-left:4px solid #d68a30}
 .aud-original .aud-row-resolvido .aud-rownum{border-left:4px solid #3984e5}
 .aud-head [data-aud-act="style-mode"][aria-pressed=true]{background:#dbeafe;color:#143b6a;border-color:#93c5fd}
+
+.aud-head .aud-tools .aud-clear{background:#fff1f2;color:#922d37;border-color:#e7a6ac}
+.aud-head .aud-tools .aud-clear:hover{background:#ffe2e5;border-color:#d65a67}
+.aud-clear-dialog h2{margin:0 0 10px}
+.aud-clear-dialog p{line-height:1.5;margin:10px 0}
+.aud-clear-options{display:grid;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.aud-clear-options label{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.aud-clear-options input{width:auto;min-height:unset}
+.aud-clear-dialog .aud-clear-confirm{background:#a72d39;color:white;border-color:#a72d39}
