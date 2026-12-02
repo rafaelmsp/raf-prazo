@@ -11,3 +11,9 @@ body{background:var(--bg);color:var(--ink)}.cin-icon{width:22px;height:22px;flex
 @media(max-width:360px){.cin-header-title>b{font-size:15px}.cin-header-title>small{font-size:8px;max-width:140px}.cin-header-logo{display:none}.ux-calendar-premium .day .chip{font-size:8px}.ux-calendar-premium .day .chip:before{display:none}.ux-cal-header .calendarHead{font-size:14px}.cin-stat-head b{font-size:9px}.cin-stat>strong{font-size:17px}.cin-break>strong,.cin-balcao>strong{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.cin-stat .bar i,.ux-calendar-premium .day{transition:none}}@media print{.cin-bottom-nav,.cin-notice{display:none!important}}
 html[data-raf-auth="pending"] .cin-bottom-nav,html[data-raf-auth="denied"] .cin-bottom-nav{display:none}
+
+/* Keep the existing actions accessible on narrow screens. */
+@media(max-width:700px){.topbar .ux-top-menu{display:block}.topbar .ux-top-menu summary{font-size:0;width:30px;min-height:34px;padding:4px;justify-content:center}.topbar .ux-top-menu summary:before{content:"⋯";font-size:23px;line-height:1}.topbar .ux-top-menu summary span{display:none}.topbar .ux-top-menu-panel{right:0}.cin-header-title>small{max-width:135px}.cin-header-logo{display:none}}
+@media(min-width:400px) and (max-width:700px){.cin-header-logo{display:grid}.cin-header-title>small{max-width:155px}}
+.ux-calendar-premium .day .chip.cin-cal-label{display:flex}.cin-cal-short{display:none}
+@media(max-width:700px){.cin-cal-short{display:inline}.cin-cal-long{display:none}.ux-calendar-premium .day .chip.cin-cal-label{overflow:hidden;white-space:nowrap;max-width:100%;font-size:9px}.ux-calendar-premium .day .chip.cin-cal-label:before{flex-shrink:0}.ux-calendar-premium .day .chip.cin-cal-label .cin-cal-short{overflow:hidden;text-overflow:ellipsis}}
