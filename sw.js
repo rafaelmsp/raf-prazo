@@ -26,3 +26,25 @@ self.addEventListener('fetch',event=>{
   // rede obrigatória, sem cache nem resposta alternativa.
   event.respondWith(fetch(req,{cache:'no-store'}));
 });
+
+/* RAF Agenda Web Push — no judicial data in notification payloads. */
+self.addEventListener('push',event=>{
+  event.waitUntil((async()=>{
+    let p={};try{p=event.data?event.data.json():{}}catch(_){}
+    const title=typeof p.title==='string'?p.title.slice(0,90):'Lembrete';
+    const body=typeof p.body==='string'?p.body.slice(0,180):'Confira a RAF Agenda.';
+    const tag=typeof p.tag==='string'&&/^raf-[a-z0-9-]{1,80}$/.test(p.tag)?p.tag:'raf-agenda';
+    const root=self.registration.scope;
+    await self.registration.showNotification('RAF Agenda — '+title,{body,tag,icon:new URL('assets/pwa-icon-192.png',root).href,badge:new URL('assets/pwa-icon-192.png',root).href,data:{url:new URL('agenda.html',root).href}});
+  })());
+});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  const url=new URL('agenda.html',self.registration.scope).href;
+  event.waitUntil((async()=>{
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const existing=windows.find(c=>c.url.split(/[?#]/)[0]===url);
+    if(existing){await existing.focus();return;}
+    await self.clients.openWindow(url);
+  })());
+});
