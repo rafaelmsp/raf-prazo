@@ -27,3 +27,24 @@ body.pauta-premium{--bg:#edf2f8;--panel:#fff;--ink:#172a43;--line:#d5e0ec;--acce
 @media(prefers-reduced-motion:reduce){.pauta-premium *{transition:none!important}}@media print{.pauta-premium .premium-empty,.pauta-premium .pauta-icon:before{display:none!important}.pauta-premium main{overflow:visible}.pauta-premium .sheet{min-height:0;max-height:none;overflow:visible}}
 
 .pauta-premium .sheet th:nth-child(10){min-width:215px!important}.pauta-premium .pauta-icon:focus-visible{outline:2px solid #6097e1;outline-offset:2px}@media(max-width:460px){.pauta-premium .sheet th:nth-child(10){min-width:170px!important}}
+
+/* Pauta ativa: data em destaque permanente, inclusive na tabela expandida. */
+.pauta-premium .pauta-hearing-banner{display:flex;align-items:center;gap:12px;padding:9px 14px;min-width:0;flex:0 1 auto;max-width:100%;background:#102e50;border:1px solid #5a94d1;border-radius:12px;color:#f4faff;box-shadow:0 0 14px #4191e322;position:relative}
+.pauta-hearing-banner>svg{width:31px;height:31px;color:#89caff;flex:none}
+.pauta-hearing-copy{min-width:0;display:grid;gap:2px}
+.pauta-hearing-label{font-size:10px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#b5d7f9}
+.pauta-hearing-copy strong{font-size:clamp(20px,2.2vw,30px);font-variant-numeric:tabular-nums;line-height:1.1;font-weight:800;letter-spacing:-.7px;color:#fff;overflow-wrap:anywhere}
+.pauta-hearing-note{font-size:11px;line-height:1.3;color:#bcd6ee;text-transform:capitalize}
+.pauta-hearing-banner[data-state=empty]{border-color:#4a647d;background:#16304b}
+.pauta-hearing-banner[data-state=empty] strong{font-size:16px;color:#d0e0ef}
+.pauta-hearing-banner[data-state=warning]{border-color:#f1b96b}
+.pauta-hearing-banner[data-state=warning] .pauta-hearing-note{color:#ffe0a8}
+.pauta-hearing-banner details[hidden]{display:none!important}
+.pauta-hearing-banner details{position:relative;align-self:center;flex:none}
+.pauta-hearing-banner details summary{font-size:11px;cursor:pointer;white-space:nowrap;padding:6px;border:1px solid #5a94d1;border-radius:7px;color:#d5ecff}
+#pautaHearingList{position:absolute;top:calc(100% + 7px);right:0;min-width:185px;max-width:85vw;max-height:50vh;overflow:auto;background:#102e50;border:1px solid #5a94d1;border-radius:9px;padding:8px;z-index:25;box-shadow:0 8px 22px #0005}
+#pautaHearingList>div{font-size:12px;padding:6px 4px;white-space:nowrap;border-bottom:1px solid #ffffff22}
+#pautaHearingList>div:last-child{border:0}
+@media(max-width:1200px){.pauta-premium>header{flex-wrap:wrap;gap:9px}.pauta-premium .pauta-hearing-banner{flex:1 1 auto;justify-content:center}.pauta-premium header .topRight{flex-basis:100%;justify-content:flex-end}}
+@media(max-width:850px){.pauta-premium>header{gap:7px}.pauta-premium .pauta-hearing-banner{order:1;flex-basis:100%;justify-content:flex-start;padding:8px 10px;gap:9px}.pauta-hearing-copy{flex:1}.pauta-hearing-copy strong{font-size:25px}.pauta-hearing-banner>svg{width:27px;height:27px}.pauta-premium header .topRight{order:2;justify-content:flex-start}.pauta-hearing-note{font-size:10px}}
+@media(max-width:460px){.pauta-hearing-copy strong{font-size:22px}.pauta-hearing-banner[data-state=empty] strong{font-size:14px}}
