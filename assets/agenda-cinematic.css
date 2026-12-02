@@ -30,3 +30,21 @@ html[data-raf-auth="pending"] .cin-bottom-nav,html[data-raf-auth="denied"] .cin-
 .cin-day-details .formactions{justify-content:flex-start}
 .cin-day-details .formactions [data-page="agenda"]{display:none}
 @media(max-width:700px){.cin-day-details>.panel{padding:12px;border-radius:12px}.cin-day-details .sectionhead h2{font-size:17px}.cin-day-details .group{padding:9px}.cin-day-details .formactions .btn{white-space:normal}}
+
+/* Collapsible selected-day card, closed on initial entry. */
+.cin-day-disclosure{min-width:0;border:1px solid var(--cin-edge);border-radius:14px;background:var(--cin-panel);box-shadow:0 0 8px var(--cin-glow);overflow:hidden}
+.cin-day-disclosure>summary{display:flex;align-items:center;gap:11px;cursor:pointer;list-style:none;padding:13px 16px;min-height:56px;color:var(--ink)}
+.cin-day-disclosure>summary::-webkit-details-marker{display:none}
+.cin-day-disclosure>summary:hover{background:var(--soft)}
+.cin-day-disclosure>summary:focus-visible{outline:2px solid var(--cin-cyan);outline-offset:-3px}
+.cin-day-summary-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;color:var(--cin-cyan);background:var(--soft)}
+.cin-day-summary-text{display:grid;gap:2px;flex:1;min-width:0}
+.cin-day-summary-text b{font-size:15px;font-weight:700}
+.cin-day-summary-text small{font-size:11px;color:var(--muted)}
+.cin-day-summary-chevron{width:10px;height:10px;border-right:2px solid var(--cin-cyan);border-bottom:2px solid var(--cin-cyan);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .15s}
+.cin-day-disclosure[open] .cin-day-summary-chevron{transform:rotate(225deg);margin-bottom:-4px}
+.cin-day-disclosure[open]>summary{border-bottom:1px solid var(--cin-edge)}
+.cin-day-disclosure .cin-day-details>.panel{border:0;border-radius:0;box-shadow:none;background:transparent}
+.cin-day-disclosure .cin-day-details>.panel>.sectionhead:first-child{display:none}
+@media(max-width:700px){.cin-day-disclosure>summary{padding:10px 11px;min-height:54px}.cin-day-summary-text b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.cin-day-summary-chevron{transition:none}}
