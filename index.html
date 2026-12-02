@@ -1460,5 +1460,12 @@ updateTheme();setUfs();updateLocalAvailability();$('tjrj').disabled=selectedCity
 <script src="assets/certidoes.js?v=3.3"></script>
 <script src="assets/manual-2jec.js?v=3"></script>
 <script src="assets/ux-premium.js?v=4.2"></script>
+<script>
+(function(){
+  var target={calc:'navCalc',certidoes:'navCertidoes',balcao:'navBalcaoVirtual'}[new URLSearchParams(location.search).get('raf')];
+  if(!target)return;
+  window.addEventListener('load',function(){var b=document.getElementById(target);if(b)b.click();},{once:true});
+})();
+</script>
 </body>
 </html>
