@@ -4,6 +4,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const phrases=[
+ ["Andamentos","Digitação de mandado — aguardando expedição","Peço, por gentileza, que continue acompanhando os autos, pois o processo já se encontra na fila de digitação de mandados. A expedição será realizada oportunamente, respeitando a ordem de processamento da serventia.\n\nPosso auxiliá-lo em algo mais?","modelo",true],
  ['Abertura','Boas-vindas e regras completas','Boa tarde, Dr.(a)!\n\nInformamos que, conforme o Ato Normativo Conjunto TJ/CGJ nº 15/2026, que regulamenta o Balcão Virtual, deverão ser observadas as seguintes regras durante o atendimento:\n\n• É obrigatória a identificação do advogado(a) mediante apresentação da carteira da OAB, bem como a utilização da câmera durante o atendimento;\n• O atendimento possui duração máxima de 10 (dez) minutos;\n• Cada atendimento está limitado a 3 (três) processos por usuário.\n\nSolicitamos, por gentileza, que a câmera seja ativada e a carteira da OAB apresentada no início do atendimento, bem como que sejam observados os limites estabelecidos, a fim de possibilitar o atendimento adequado de todos os usuários.\n\nAgradecemos a compreensão.','base'],
  ['Abertura','Saudação de boas-vindas — manhã','Bom dia, Dr.(a)! Seja bem-vindo(a) ao Balcão Virtual do 2º Juizado Especial Cível de Duque de Caxias. Por gentileza, informe o número do processo e o motivo do atendimento.','modelo'],
  ['Abertura','Saudação de boas-vindas — tarde','Boa tarde, Dr.(a)! Seja bem-vindo(a) ao Balcão Virtual do 2º Juizado Especial Cível de Duque de Caxias. Por gentileza, informe o número do processo e o motivo do atendimento.','modelo'],
@@ -76,7 +77,7 @@ const phrases=[
  ["Cartas precatórias","Expedição ou devolução de carta precatória","Dr.(a), vou verificar se consta expedição, distribuição, cumprimento ou devolução da carta precatória, conforme os registros disponíveis nos autos.","modelo"],
  ["Cartas precatórias","Carta precatória sem retorno","Dr.(a), não localizei registro de retorno na consulta realizada. Vou conferir o expediente e verificar se há orientação de acompanhamento ou providência pendente.","modelo"]
 ];
-const categories=['Todas',...new Set(phrases.map(p=>p[0]))],state={category:'Todas',query:''};
+const categories=['Todas','★ Favoritos',...new Set(phrases.map(p=>p[0]))],state={category:'Todas',query:''};
 const create=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e};
 function init(){
  const main=document.getElementById('mainContent'),nav=document.getElementById('navBalcaoVirtual');
@@ -106,12 +107,13 @@ function init(){
   }
  }
  function render(){
-  const query=normal(state.query.trim()),filtered=phrases.filter(p=>(state.category==='Todas'||p[0]===state.category)&&(!query||normal(p.join(' ')).includes(query)));
+  const query=normal(state.query.trim()),filtered=phrases.filter(p=>(state.category==='Todas'||(state.category==='★ Favoritos'?p[4]===true:p[0]===state.category))&&(!query||normal(p.join(' ')).includes(query)));
   const root=$('rafBvList');root.replaceChildren();$('rafBvCount').textContent=filtered.length+' mensagens disponíveis';
   if(!filtered.length){root.append(create('p','raf-bv-empty','Nenhuma frase encontrada. Tente outra pesquisa.'));return}
   for(const p of filtered){
    const card=create('article','raf-bv-card'),info=create('div','raf-bv-card-body'),head=create('div','raf-bv-card-meta');
    head.append(create('span','raf-bv-category-tag',p[0]),create('span','raf-bv-model-tag',p[3]==='base'?'Texto-base recuperado':'Modelo complementar'));
+   if(p[4]===true)head.append(create('span','raf-bv-model-tag','★ Favorito'));
    info.append(head,create('h2','',p[1]),create('p','raf-bv-phrase',interpolated(p[2])));
    const btn=create('button','raf-bv-copy','Copiar');btn.type='button';btn.setAttribute('aria-label','Copiar frase: '+p[1]);
    btn.addEventListener('click',()=>copy(interpolated(p[2]),btn));
