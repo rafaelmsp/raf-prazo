@@ -4,11 +4,12 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 
 class SafeModeTests(unittest.TestCase):
- def test_bases_do_not_contain_active_tjrj_or_local_event(self):
+ def test_bases_only_activate_curated_forensic_holidays(self):
   data=json.loads((ROOT/'feriados.json').read_text(encoding='utf-8'))
   self.assertTrue(data['events'])
-  self.assertEqual({e['type'] for e in data['events']},{'NACIONAL','ESTADUAL','MUNICIPAL'})
+  self.assertEqual({e['type'] for e in data['events']},{'NACIONAL','ESTADUAL','MUNICIPAL','FERIADO_FORENSE_TJRJ'})
   self.assertEqual(data['coverage']['tjrj'],'discovery_only')
+  self.assertEqual([(e['date'],e['scope']['uf']) for e in data['events'] if e['type']=='FERIADO_FORENSE_TJRJ'], [('2026-12-08','RJ'),('2027-12-08','RJ'),('2028-12-08','RJ')])
   self.assertTrue(all(c.get('applies_to_deadlines') is False for c in data.get('candidates',[])))
   collector=json.loads((ROOT/'dados'/'coleta-tjrj.json').read_text(encoding='utf-8'))
   self.assertFalse(collector['automatically_applies_events'])
@@ -31,6 +32,6 @@ class SafeModeTests(unittest.TestCase):
     start=html.index('<script id="rafEmbeddedBase" type="application/json">')
     end=html.index('</script>',start)
     base=json.loads(html[html.index('>',start)+1:end])
-    self.assertEqual({e['type'] for e in base['events']},{'NACIONAL','ESTADUAL','MUNICIPAL'})
+    self.assertEqual({e['type'] for e in base['events']},{'NACIONAL','ESTADUAL','MUNICIPAL','FERIADO_FORENSE_TJRJ'})
 
 if __name__=='__main__':unittest.main()

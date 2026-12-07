@@ -16,7 +16,11 @@ test('Biblioteca extensa e categorizada',()=>{
  assert.ok(phrases.length>=47,'At least 47 curated phrases must remain available');
  const cats=new Set(phrases.map(p=>p[0]));
  for(const cat of ['Abertura','Identificação','Consulta','Andamentos','Recursos','Audiências','Execução','Atendimento','Encerramento'])assert.ok(cats.has(cat),cat);
- for(const phrase of phrases)assert.equal(phrase.length,4);
+ for(const phrase of phrases){
+  assert.ok(phrase.length===4||phrase.length===5);
+  if(phrase.length===5)assert.equal(typeof phrase[4],'boolean');
+ }
+ assert.ok(phrases.some(phrase=>phrase[4]===true),'A biblioteca mantém os favoritos');
  for(const phrase of phrases)assert.ok(phrase[2].length>=24,phrase[1]);
 });
 test('Opening rules are preserved in copyable text',()=>{
@@ -25,7 +29,7 @@ test('Opening rules are preserved in copyable text',()=>{
 });
 test('Pages retain main calculator and load Balcao page',()=>{
  for(const file of [html,template]){
-  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=2','assets/balcao-virtual.css?v=1'])assert.ok(file.includes(part),part);
+  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=3','assets/balcao-virtual.css?v=1'])assert.ok(file.includes(part),part);
   assert.ok(file.includes('function renderCalendar()'));
   assert.ok(file.includes('rafEmbeddedBase'));
  }

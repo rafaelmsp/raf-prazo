@@ -55,7 +55,7 @@ class TestTjrjCalendarEvidence(unittest.TestCase):
     def test_pending_tjrj_document_does_not_create_active_holidays(self):
         calendar=json.loads((ROOT/'feriados.json').read_text(encoding='utf-8'))
         self.assertFalse(any(e.get('type')=='SUSPENSAO_TJRJ' for e in calendar.get('events',[])))
-        self.assertFalse(any(e.get('scope',{}).get('kind')=='tjrj' for e in calendar.get('events',[])))
+        self.assertFalse(any(e.get('scope',{}).get('kind')=='tjrj' and e.get('origin')!='legislacao-forense-curada' for e in calendar.get('events',[])))
 
 
 if __name__=='__main__':

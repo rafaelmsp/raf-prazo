@@ -7,6 +7,21 @@ consideração das datas locais, mantendo distintas as suspensões do TJRJ.
 from __future__ import annotations
 import datetime as dt
 
+TJRJ_JUSTICA_SOURCE = "https://www.tjrj.jus.br/documents/d/portal-conhecimento/lei-de-organizacao_e_divisao_judiciarias_do_estado_do_rio_de_janeiro_lodj-lei_n-10-633-2024#page=33"
+
+def curated_court_events(years):
+    """Feriado forense do TJRJ, não civil. Não usa resultados da coleta."""
+    return [{
+        'id': f'tjrj-dia-da-justica-{year}', 'date': f'{year}-12-08',
+        'name': 'Dia da Justiça', 'type': 'FERIADO_FORENSE_TJRJ',
+        'scope': {'kind':'tjrj','uf':'RJ'}, 'status':'confirmed',
+        'applies_to_deadlines': True, 'origin':'legislacao-forense-curada',
+        'verified_at':'2026-12-07',
+        'source': {'title':'TJRJ — Lei de Organização e Divisão Judiciárias',
+                   'act':'Lei estadual nº 10.633/2024, art. 83, I',
+                   'url':TJRJ_JUSTICA_SOURCE}
+    } for year in years if year >= 2025]
+
 IBGE_CAXIAS = "3301702"
 REVIEW_DATE = "2026-10-17"
 OFFICIAL_ALERJ_CARNAVAL = "https://alerjln1.alerj.rj.gov.br/contlei.nsf/351902c88b9f0cde03256bcf00607a5b/063f7c027766eab48325744a007a4ab0"

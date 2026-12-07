@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 import urllib.parse
 from pathlib import Path
-from local_holidays import legal_local_events, easter, OFFICIAL_ALERJ_CARNAVAL, OFFICIAL_CAMARA_CAXIAS
+from local_holidays import curated_court_events, legal_local_events, easter, OFFICIAL_ALERJ_CARNAVAL, OFFICIAL_CAMARA_CAXIAS
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'feriados.json'
@@ -47,7 +47,7 @@ FEDERAL_CALENDAR_2026 = {
 }
 API_ROOT = 'https://brasilapi.com.br/api/feriados/v1/'
 URL_RE = re.compile(r'^https://[^\s<>"\']+$')
-ALLOWED_TYPES = {'NACIONAL', 'ESTADUAL', 'MUNICIPAL', 'SUSPENSAO_TJRJ'}
+ALLOWED_TYPES = {'NACIONAL', 'ESTADUAL', 'MUNICIPAL', 'SUSPENSAO_TJRJ', 'FERIADO_FORENSE_TJRJ'}
 ALLOWED_KINDS = {'national', 'state', 'municipal', 'tjrj'}
 
 
@@ -86,7 +86,7 @@ def verify_event(event):
         raise ValueError('UF obrigatória')
     if scope['kind'] == 'municipal' and not re.fullmatch(r'\d{7}', str(scope.get('ibge', ''))):
         raise ValueError('Código IBGE obrigatório')
-    expected_kind = {'NACIONAL': 'national', 'ESTADUAL': 'state', 'MUNICIPAL': 'municipal', 'SUSPENSAO_TJRJ': 'tjrj'}[event['type']]
+    expected_kind = {'NACIONAL': 'national', 'ESTADUAL': 'state', 'MUNICIPAL': 'municipal', 'SUSPENSAO_TJRJ': 'tjrj', 'FERIADO_FORENSE_TJRJ': 'tjrj'}[event['type']]
     if scope['kind'] != expected_kind:
         raise ValueError('Tipo e abrangência incompatíveis')
     source = event.get('source', {})
@@ -195,7 +195,7 @@ def main(argv=None):
     if any(not 2020 <= y <= 2100 for y in years):
         parser.error('Anos permitidos: 2020 a 2100')
     previous = read_json(OUT, {}) or {}
-    # Operacao conservadora: atos TJRJ nao entram na contagem; feriados locais legais dependem de opt-in.
+    # A coleta TJRJ é informativa; feriados forenses curados são independentes dela.
     # Publicacoes oficiais coletadas sao somente pistas informativas, sem homologacao.
     collected = read_json(ROOT / 'dados' / 'coleta-tjrj.json', {}) or {}
     national, candidates, checked, failed = national_events(years, previous, args.offline or args.check)
@@ -235,9 +235,10 @@ def main(argv=None):
         })
     # Datas legais locais cadastradas com norma pública; aplicação no navegador somente por opt-in.
     local_events = legal_local_events(years, previous)
-    for local in local_events:
+    court_events = curated_court_events(years)
+    for local in local_events + court_events:
         verify_event(local)
-    events = national + local_events
+    events = national + local_events + court_events
     if len({e['id'] for e in events}) != len(events):
         raise ValueError('IDs duplicados')
     events.sort(key=event_key)
@@ -270,7 +271,7 @@ def main(argv=None):
         changes_by_id[c['id']] = c
     # Um registro antigo de inclusao manual nao pode sugerir suspensao ativa.
     changes_by_id = {k:v for k,v in changes_by_id.items()
-                     if not (k.startswith('added:tjrj-') and v.get('applied'))}
+                     if not (k.startswith('added:tjrj-') and v.get('applied') and v.get('event_id') not in {e['id'] for e in court_events})}
     if not previous_events:
         changes_by_id = {}
     changes = sorted(changes_by_id.values(), key=lambda c: (c['detected_at'], c['date'], c['id']), reverse=True)[:120]
@@ -287,7 +288,7 @@ def main(argv=None):
     output = {
         'schema': 1, 'version': digest, 'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
         'last_checked_at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds') if not args.offline and not args.check else None,
-        'coverage': {'national_years':years, 'national':'fixed_law_plus_federal_calendar_2026', 'state':'RJ_legal_opt_in', 'municipal':'Duque_de_Caxias_3301702_legal_opt_in', 'tjrj':'discovery_only'},
+        'coverage': {'national_years':years, 'national':'fixed_law_plus_federal_calendar_2026', 'state':'RJ_legal_opt_in', 'municipal':'Duque_de_Caxias_3301702_legal_opt_in', 'tjrj':'discovery_only','tjrj_curated_holidays':True},
         'sync': {'status':status, 'brasilapi_years_checked':checked, 'failed':failed,
                  'tjrj':'discovery_only', 'tjrj_collector_status':collected.get('status','not_run'),
                  'tjrj_collector_at':collected.get('collected_at') if collected.get('source_success',0) else None,

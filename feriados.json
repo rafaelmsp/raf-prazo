@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "b3bacd94314f",
-  "generated_at": "2026-12-02T02:14:33+00:00",
-  "last_checked_at": "2026-12-02T02:14:33+00:00",
+  "version": "660e5d1857ad",
+  "generated_at": "2026-12-07T16:29:57+00:00",
+  "last_checked_at": "2026-12-07T16:29:57+00:00",
   "coverage": {
     "national_years": [
       2026,
@@ -12,7 +12,8 @@
     "national": "fixed_law_plus_federal_calendar_2026",
     "state": "RJ_legal_opt_in",
     "municipal": "Duque_de_Caxias_3301702_legal_opt_in",
-    "tjrj": "discovery_only"
+    "tjrj": "discovery_only",
+    "tjrj_curated_holidays": true
   },
   "sync": {
     "status": "ok",
@@ -298,6 +299,25 @@
       "origin": "brasilapi+lei"
     },
     {
+      "id": "tjrj-dia-da-justica-2026",
+      "date": "2026-12-08",
+      "name": "Dia da Justiça",
+      "type": "FERIADO_FORENSE_TJRJ",
+      "scope": {
+        "kind": "tjrj",
+        "uf": "RJ"
+      },
+      "status": "confirmed",
+      "applies_to_deadlines": true,
+      "origin": "legislacao-forense-curada",
+      "verified_at": "2026-12-07",
+      "source": {
+        "title": "TJRJ — Lei de Organização e Divisão Judiciárias",
+        "act": "Lei estadual nº 10.633/2024, art. 83, I",
+        "url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/lei-de-organizacao_e_divisao_judiciarias_do_estado_do_rio_de_janeiro_lodj-lei_n-10-633-2024#page=33"
+      }
+    },
+    {
       "id": "nacional-2026-12-25",
       "date": "2026-12-25",
       "name": "Natal",
@@ -562,6 +582,25 @@
       "origin": "brasilapi+lei"
     },
     {
+      "id": "tjrj-dia-da-justica-2027",
+      "date": "2027-12-08",
+      "name": "Dia da Justiça",
+      "type": "FERIADO_FORENSE_TJRJ",
+      "scope": {
+        "kind": "tjrj",
+        "uf": "RJ"
+      },
+      "status": "confirmed",
+      "applies_to_deadlines": true,
+      "origin": "legislacao-forense-curada",
+      "verified_at": "2026-12-07",
+      "source": {
+        "title": "TJRJ — Lei de Organização e Divisão Judiciárias",
+        "act": "Lei estadual nº 10.633/2024, art. 83, I",
+        "url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/lei-de-organizacao_e_divisao_judiciarias_do_estado_do_rio_de_janeiro_lodj-lei_n-10-633-2024#page=33"
+      }
+    },
+    {
       "id": "nacional-2027-12-25",
       "date": "2027-12-25",
       "name": "Natal",
@@ -824,6 +863,25 @@
       },
       "verified_at": "2026-10-16",
       "origin": "brasilapi+lei"
+    },
+    {
+      "id": "tjrj-dia-da-justica-2028",
+      "date": "2028-12-08",
+      "name": "Dia da Justiça",
+      "type": "FERIADO_FORENSE_TJRJ",
+      "scope": {
+        "kind": "tjrj",
+        "uf": "RJ"
+      },
+      "status": "confirmed",
+      "applies_to_deadlines": true,
+      "origin": "legislacao-forense-curada",
+      "verified_at": "2026-12-07",
+      "source": {
+        "title": "TJRJ — Lei de Organização e Divisão Judiciárias",
+        "act": "Lei estadual nº 10.633/2024, art. 83, I",
+        "url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/lei-de-organizacao_e_divisao_judiciarias_do_estado_do_rio_de_janeiro_lodj-lei_n-10-633-2024#page=33"
+      }
     },
     {
       "id": "nacional-2028-12-25",
@@ -2187,6 +2245,51 @@
   ],
   "changes": [
     {
+      "id": "added:tjrj-dia-da-justica-2028",
+      "kind": "added",
+      "event_id": "tjrj-dia-da-justica-2028",
+      "date": "2028-12-08",
+      "name": "Dia da Justiça",
+      "scope": {
+        "kind": "tjrj",
+        "uf": "RJ"
+      },
+      "status": "confirmed",
+      "source_url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/lei-de-organizacao_e_divisao_judiciarias_do_estado_do_rio_de_janeiro_lodj-lei_n-10-633-2024#page=33",
+      "applied": true,
+      "detected_at": "2026-12-07"
+    },
+    {
+      "id": "added:tjrj-dia-da-justica-2027",
+      "kind": "added",
+      "event_id": "tjrj-dia-da-justica-2027",
+      "date": "2027-12-08",
+      "name": "Dia da Justiça",
+      "scope": {
+        "kind": "tjrj",
+        "uf": "RJ"
+      },
+      "status": "confirmed",
+      "source_url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/lei-de-organizacao_e_divisao_judiciarias_do_estado_do_rio_de_janeiro_lodj-lei_n-10-633-2024#page=33",
+      "applied": true,
+      "detected_at": "2026-12-07"
+    },
+    {
+      "id": "added:tjrj-dia-da-justica-2026",
+      "kind": "added",
+      "event_id": "tjrj-dia-da-justica-2026",
+      "date": "2026-12-08",
+      "name": "Dia da Justiça",
+      "scope": {
+        "kind": "tjrj",
+        "uf": "RJ"
+      },
+      "status": "confirmed",
+      "source_url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/lei-de-organizacao_e_divisao_judiciarias_do_estado_do_rio_de_janeiro_lodj-lei_n-10-633-2024#page=33",
+      "applied": true,
+      "detected_at": "2026-12-07"
+    },
+    {
       "id": "added:nacional-2026-04-03",
       "kind": "added",
       "event_id": "nacional-2026-04-03",
@@ -2463,7 +2566,7 @@
       "url": "https://brasilapi.com.br/docs",
       "kind": "community",
       "status": "ok",
-      "checked_at": "2026-12-02",
+      "checked_at": "2026-12-07",
       "note": "Nove feriados nacionais fixos por lei e, em 2026, Paixão de Cristo do calendário federal MGI 11.460/2025. Outras datas da API ficam pendentes."
     },
     {
