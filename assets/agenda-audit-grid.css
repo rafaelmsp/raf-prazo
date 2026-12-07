@@ -95,3 +95,36 @@ html[data-theme=dark] .aud-classification .aud-row-atencao .aud-cell{background:
 /* Legenda de teclado: somente na barra superior, sem botões repetidos nas linhas. */
 .aud-key-legend{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.aud-key{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:650;border-radius:6px;padding:3px 6px;border:1px solid currentColor;white-space:nowrap}.aud-key kbd{font:700 12px/1.2 system-ui;border:1px solid currentColor;border-radius:4px;padding:2px 5px;background:transparent}.aud-proc-wrap{display:block}.aud-open-proc{padding:0;line-height:1.5}.aud-table .aud-proc{font-size:12px}.aud-table .aud-cell{vertical-align:middle}
 @media print{.aud-key-legend{display:none}}
+
+/* RAF Pauta: tipografia Segoe UI, seleção de planilha e leitura ampliada. */
+.aud-workspace{font:14px 'Segoe UI',system-ui,sans-serif;--aud-sheet-line:#dce4ed;--aud-sheet-head:#233e5b;--aud-sheet-stripe:#f8fafc;--aud-sheet-select:#2563eb}
+html[data-theme=dark] .aud-workspace{--aud-sheet-line:#2c4662;--aud-sheet-head:#e7f1fc;--aud-sheet-stripe:#192b40;--aud-sheet-select:#82aaff}
+.aud-workspace .btn,.aud-workspace input,.aud-workspace select{font-family:'Segoe UI',system-ui,sans-serif;font-size:13px}
+.aud-head .aud-tools .btn,.aud-classify .btn{font-size:12px;padding:6px 9px;min-height:34px}
+.aud-metric span{font-size:12px}.aud-metric strong{font-size:26px}
+.aud-progress,.aud-info,.aud-key,.aud-key kbd{font-size:12px}
+.aud-sheet{border:1px solid #bbcce0;border-radius:12px;box-shadow:0 6px 18px #12345312;scrollbar-color:#a9b7ca #edf1f6}
+html[data-theme=dark] .aud-sheet{border-color:#36506e;scrollbar-color:#536b87 #15283e}
+.aud-table{font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.4}
+.aud-table th,.aud-table td{padding:7px 9px;border-color:var(--aud-sheet-line);line-height:1.4;font-size:14px;vertical-align:middle}
+.aud-table thead th{font-size:13px;font-weight:650;background:linear-gradient(#e9f0f8,#dce7f2);color:var(--aud-sheet-head);height:42px}
+html[data-theme=dark] .aud-table thead th{background:linear-gradient(#223e5a,#1a314a)}
+.aud-table .aud-proc{font:650 14px/1.4 ui-monospace,Consolas,monospace;white-space:nowrap;cursor:cell;text-decoration:none;color:var(--ink)}
+.aud-table .aud-status{font-size:13px}
+.aud-table .aud-rownum{font-size:12px;font-weight:600}
+.aud-classification .aud-row-novo:nth-child(even) .aud-cell{background:var(--aud-sheet-stripe)}
+.aud-classification .aud-row-regular .aud-cell{background:#dcfce7}
+.aud-classification .aud-row-atencao .aud-cell{background:#fef3c7}
+.aud-classification .aud-row-irregular .aud-cell{background:#fee2e2}
+.aud-classification .aud-row-resolvido .aud-cell{background:#dbeafe}
+html[data-theme=dark] .aud-classification .aud-row-regular .aud-cell{background:#123b2e}
+html[data-theme=dark] .aud-classification .aud-row-atencao .aud-cell{background:#3d2c17}
+html[data-theme=dark] .aud-classification .aud-row-irregular .aud-cell{background:#49252e}
+html[data-theme=dark] .aud-classification .aud-row-resolvido .aud-cell{background:#16334f}
+.aud-table .aud-cell.aud-selected{box-shadow:inset 0 0 0 1px var(--aud-sheet-select)}
+.aud-table .aud-cell.aud-active{box-shadow:inset 0 0 0 2px var(--aud-sheet-select)}
+.aud-pages{display:flex;align-items:center;gap:7px;font-size:12px;font-variant-numeric:tabular-nums}.aud-pages .btn{min-height:28px;padding:4px 8px;font-size:12px}.aud-pages .btn:disabled{opacity:.45;cursor:default}
+.aud-key{padding:4px 6px}.aud-key kbd{padding:2px 5px}
+.aud-review-dialog{font:14px 'Segoe UI',system-ui,sans-serif}.aud-review-dialog .btn{font-size:13px}
+@media(max-width:700px){.aud-table th,.aud-table td,.aud-table .aud-proc{font-size:13px}.aud-table thead th{font-size:12px}.aud-workspace .btn{font-size:12px}}
+@media print{.aud-pages{display:none}}
