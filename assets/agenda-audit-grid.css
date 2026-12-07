@@ -137,3 +137,47 @@ html[data-theme=dark] .aud-classification .aud-row-resolvido .aud-cell{backgroun
 .aud-original .aud-row-active .aud-cell.aud-active{background-image:linear-gradient(#2563eb20,#2563eb20)}
 .aud-table .aud-cell:not(:has(.aud-editor)){user-select:none}
 @media print{.aud-table .aud-row-active .aud-cell{background-image:none;box-shadow:none}.aud-table .aud-row-active .aud-rownum{box-shadow:none}}
+
+/* Tabela RAF Pauta PRO 3.1: densidade, alinhamento, bordas e seleção.
+   Escopo limitado à Auditoria; estilo original do Excel permanece independente. */
+body[data-raf-page="auditoria"] #main.main{max-width:none;width:100%;padding:8px 12px 16px}
+.aud-workspace .aud-sheet{border-color:#bbcce0;border-radius:12px;scrollbar-color:#a9b7ca #edf1f6}
+.aud-workspace .aud-table{font:12px/1.45 'Segoe UI',system-ui,sans-serif;text-align:left;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.aud-workspace .aud-table thead th{height:auto;min-height:0;padding:9px 8px;font:650 11px/1.35 'Segoe UI',system-ui,sans-serif;letter-spacing:.15px;vertical-align:middle;text-align:left;background:linear-gradient(#e9f0f8,#dce7f2);color:#233e5b;border-bottom:1px solid #c8d5e6;border-right:1px solid #d9e2ed;white-space:normal}
+.aud-workspace .aud-table thead .aud-sort{padding:0;margin:0;border:0;border-radius:0;min-height:0;height:auto;line-height:inherit;font:inherit;color:inherit;background:transparent}
+.aud-workspace .aud-table tbody td{height:auto;min-height:0;padding:7px 9px;font:400 12px/1.45 'Segoe UI',system-ui,sans-serif;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:1px solid #dce4ed;border-right:1px solid #dce4ed}
+.aud-workspace .aud-table tbody td.aud-proc{font:650 12px/1.45 monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aud-workspace .aud-table tbody td[data-audit-col="date"]{white-space:nowrap;font-variant-numeric:tabular-nums}
+.aud-workspace .aud-table .aud-rownum{width:32px;padding:7px 4px;font:600 11px/1.45 'Segoe UI',system-ui,sans-serif;text-align:center;vertical-align:top;border-left:4px solid #94a3b8;border-right:1px solid #dce4ed}
+.aud-workspace .aud-table thead .aud-rownum{border-left:0;vertical-align:middle;text-align:center}
+.aud-workspace .aud-classification .aud-row-novo .aud-cell{background:#fff}
+.aud-workspace .aud-classification .aud-row-novo:nth-child(even) .aud-cell{background:#f8fafc}
+.aud-workspace .aud-table thead th:has([data-aud-sort="status"]){background:#12395e;color:white}
+.aud-workspace .aud-table td[data-audit-col="status"]{vertical-align:middle}
+.aud-workspace .aud-classification .aud-table td[data-audit-col="status"]{background:#f1f5f9;color:#475569;font-weight:700}
+.aud-workspace .aud-classification .aud-row-regular td[data-audit-col="status"]{background:#dcfce7;color:#137744}
+.aud-workspace .aud-classification .aud-row-atencao td[data-audit-col="status"]{background:#fef3c7;color:#946000}
+.aud-workspace .aud-classification .aud-row-irregular td[data-audit-col="status"]{background:#fee2e2;color:#b42332}
+.aud-workspace .aud-classification .aud-row-resolvido td[data-audit-col="status"]{background:#dbeafe;color:#1d4ed8}
+.aud-workspace .aud-table .aud-status{display:inline;font:inherit;padding:0;background:transparent;color:inherit;border-radius:0}
+.aud-workspace .aud-table .aud-row-active .aud-cell{background-image:none}
+.aud-workspace .aud-table .aud-cell.aud-selected{box-shadow:inset 0 0 0 2px #2563eb;background-image:linear-gradient(#2563eb22,#2563eb22)}
+.aud-workspace .aud-table .aud-cell.aud-active{box-shadow:inset 0 0 0 2px #2563eb;background-image:linear-gradient(#2563eb22,#2563eb22)}
+.aud-workspace .aud-table .aud-row-regular .aud-rownum{border-left-color:#137744}
+.aud-workspace .aud-table .aud-row-atencao .aud-rownum{border-left-color:#946000}
+.aud-workspace .aud-table .aud-row-irregular .aud-rownum{border-left-color:#b42332}
+.aud-workspace .aud-table .aud-row-resolvido .aud-rownum{border-left-color:#1d4ed8}
+.aud-workspace .aud-table .aud-row-active .aud-rownum{box-shadow:inset 3px 0 #2563eb;color:#2563eb}
+.aud-workspace .aud-table tbody .aud-actions{padding:4px;vertical-align:middle}
+.aud-workspace .aud-table tbody .aud-actions .btn{min-height:24px;font-size:11px;padding:3px 5px}
+html[data-theme="dark"] .aud-workspace .aud-table thead th{background:linear-gradient(#223e5a,#1a314a);color:#e7f1fc;border-color:#36506e}
+html[data-theme="dark"] .aud-workspace .aud-table thead th:has([data-aud-sort="status"]){background:#244e7b;color:white}
+html[data-theme="dark"] .aud-workspace .aud-table tbody td,html[data-theme="dark"] .aud-workspace .aud-table .aud-rownum{border-color:#36506e}
+html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-novo .aud-cell{background:#15283e;color:#e5eefc}
+html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-novo:nth-child(even) .aud-cell{background:#192b40}
+html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-novo td[data-audit-col="status"]{background:#203047;color:#dce7f5}
+html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-regular .aud-cell{background:#123b2e;color:#d9f8e7}
+html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-atencao .aud-cell{background:#3d2c17;color:#fff0ca}
+html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-irregular .aud-cell{background:#49252e;color:#ffe5e7}
+html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-resolvido .aud-cell{background:#16334f;color:#e5efff}
+@media(max-width:700px){body[data-raf-page="auditoria"] #main.main{padding:7px 5px 84px}}
