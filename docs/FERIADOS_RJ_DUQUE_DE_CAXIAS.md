@@ -49,3 +49,10 @@ Os atos de suspensão de prazos **específicos do TJRJ** permanecem em coleta in
 - `tests/test_local_holidays_browser.cjs`: executa a função real de seleção territorial do HTML, conferindo RJ, Duque de Caxias, demais municípios, SP e opção desligada.
 
 A lista de leis é **curada a partir de fontes oficiais**, não extraída automaticamente de APIs de feriados estaduais/municipais. Novas leis e alterações exigem revisão e atualização da origem curada até implementarmos um monitor verificável de legislação local.
+
+### Dia da Justiça no TJRJ
+
+O dia 8 de dezembro é feriado forense do **TJRJ**, não feriado civil geral do RJ.
+A data vem da Lei estadual nº 10.633/2024, art. 83, I, e consta no [calendário oficial estadual de 2026](https://portaltj.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc#page=2).
+A opção “Aplicar feriados forenses confirmados do TJRJ” é independente dos feriados civis. Vem marcada no RJ, mas pode ser desmarcada para simulações de outros órgãos. Não é aplicada fora do RJ.
+A coleta automática de avisos e suspensões pontuais continua informativa e não altera a contagem.

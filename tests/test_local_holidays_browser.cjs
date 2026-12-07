@@ -64,3 +64,22 @@ test('interface avisa sobre a aplicabilidade forense e mantém desativado por pa
  assert.ok(src.includes('raf-local-information'));
  assert.ok(src.includes('FERIADO_LOCAL_INATIVO'));
 });
+test('Dia da Justiça é forense: marco 07/12 mais um dia útil vence em 09/12 no TJRJ',()=>{
+ const p={uf:'RJ',city:'3301702'};
+ const box={tjrjCurated:true,useLocal:false,recess:true};
+ const iso=n=>new Date(n*86400000).toISOString().slice(0,10);
+ const run=vm.runInNewContext(code+extract('const reason=n=>{','function spanYears(')+
+   '({reason, first: (n)=>{while(reason(++n)){}return iso(n)}})',
+   {baseData:data,sel:()=>p,iso,$:id=>({checked:box[id]}),MS:86400000,isRecess:()=>false,fixed:{},window:{}});
+ const monday=Date.parse('2026-12-07')/86400000;
+ assert.equal(run.reason(monday+1).name,'Dia da Justiça');
+ assert.equal(run.reason(monday+1).type,'FERIADO_FORENSE_TJRJ');
+ assert.equal(run.first(monday),'2026-12-09');
+ box.useLocal=true;
+ assert.equal(run.first(monday),'2026-12-09');
+ box.tjrjCurated=false;
+ assert.equal(run.first(monday),'2026-12-08');
+ box.tjrjCurated=true;
+ p.uf='SP';
+ assert.equal(run.first(monday),'2026-12-08');
+});
