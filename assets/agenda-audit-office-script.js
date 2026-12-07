@@ -18,7 +18,7 @@ if(r.auditSourceProc&&key(r.auditSourceProc)!==key(r.proc))identity++;
 if(!Object.keys(changes).length)continue;const cnj=key(r.auditSourceProc||r.proc);if(!cnj){ignored++;continue;}
 const cells=Object.values(changes).sort((a,b)=>a.header.localeCompare(b.header,'pt-BR'));const previous=by.get(cnj);if(previous&&JSON.stringify(previous.cells)!==JSON.stringify(cells)){conflicts.add(cnj);continue;}by.set(cnj,{cnj,cells});}
 for(const id of conflicts)by.delete(id);return {rows:[...by.values()],conflicts:[...conflicts],ignored,identity};}
-function script(p,allSheets){return `// RAF Auditoria PRO — dados privados; não compartilhe este script.
+function script(p,allSheets){return `// RAF Auditoria PRO — Office Scripts v2 — dados privados; não compartilhe este script.
  // Execute em uma cópia .xlsx da planilha original. simular=true apenas confere.
  // Não altera o PJe. Número CNJ é a chave; nenhuma linha é criada ou removida.
 interface RAFCell {header:string;value:string;expected:string|null;source:boolean;}
@@ -45,7 +45,7 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
       if(candidates.length===1){header=r;pc=candidates[0];break;}
     }
     if(header<0 || header+1>=nr) continue;
-    const names = top[header].map(normHeader);
+    const names: string[] = top[header].map((text: string) => normHeader(text));
     const first = row0+header+1, count = nr-header-1;
     const keyRange = sheet.getRangeByIndexes(first,col0+pc,count,1).getTexts();
     const matches: {row:number; item:RAFRow}[] = [];
@@ -58,16 +58,18 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
     const added = new Map<number,string>();
     const blocked = new Set<string>();
     let next = col0+nc;
-    fields.forEach((f,n)=>{
+    for (const n of Array.from(fields.keys())) {
+      const f = fields.get(n);
+      if (!f) continue;
       const idx=names.map((t,i)=>t===n?i:-1).filter(i=>i>=0);
-      if(idx.length>1 || idx.length===1&&idx[0]===pc){blocked.add(n);problemas.push(sheet.getName()+": cabeçalho ambíguo "+f.header);return;}
-      if(idx.length===1){colMap.set(n,col0+idx[0]);return;}
-      if(f.source){blocked.add(n);problemas.push(sheet.getName()+": coluna original ausente "+f.header);return;}
-      if(next>=16384){blocked.add(n);return;}
+      if(idx.length>1 || idx.length===1&&idx[0]===pc){blocked.add(n);problemas.push(sheet.getName()+": cabeçalho ambíguo "+f.header);continue;}
+      if(idx.length===1){colMap.set(n,col0+idx[0]);continue;}
+      if(f.source){blocked.add(n);problemas.push(sheet.getName()+": coluna original ausente "+f.header);continue;}
+      if(next>=16384){blocked.add(n);continue;}
       colMap.set(n,next);added.set(next,f.header);next++;
-    });
+    }
     const columns = new Map<number,{texts:string[][];formulas:string[][]}>();
-    colMap.forEach(c=>{if(!added.has(c)&&!columns.has(c)){const range=sheet.getRangeByIndexes(first,c,count,1);columns.set(c,{texts:range.getTexts(),formulas:range.getFormulas()});}});
+    for (const c of Array.from(colMap.values())) {if(!added.has(c)&&!columns.has(c)){const range=sheet.getRangeByIndexes(first,c,count,1);columns.set(c,{texts:range.getTexts(),formulas:range.getFormulas()});}}
     const writes: RAFWrite[]=[];
     for(const m of matches) for(const field of m.item.cells){
       const n=normHeader(field.header),c=colMap.get(n);
@@ -81,7 +83,7 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
     alteracoes+=writes.length;
     if(simular)continue;
     const usedNew = new Set<number>();writes.forEach(w=>{if(added.has(w.col))usedNew.add(w.col);});
-    added.forEach((name,c)=>{if(usedNew.has(c)){const h=sheet.getCell(row0+header,c);h.setValue(literal(name));h.getFormat().getFont().setBold(true);h.getFormat().getFill().setColor("#DCE7F2");}});
+    for (const c of Array.from(added.keys())) {const name=added.get(c);if(name!==undefined&&usedNew.has(c)){const h=sheet.getCell(row0+header,c);h.setValue(literal(name));h.getFormat().getFont().setBold(true);h.getFormat().getFill().setColor("#DCE7F2");}}
     writes.sort((a,b)=>a.col-b.col||a.row-b.row);
     let at=0;
     while(at<writes.length){const start=writes[at],values:string[][]=[[literal(start.value)]];let end=at+1;
