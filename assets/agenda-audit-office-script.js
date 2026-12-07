@@ -18,7 +18,7 @@ if(r.auditSourceProc&&key(r.auditSourceProc)!==key(r.proc))identity++;
 if(!Object.keys(changes).length)continue;const cnj=key(r.auditSourceProc||r.proc);if(!cnj){ignored++;continue;}
 const cells=Object.values(changes).sort((a,b)=>a.header.localeCompare(b.header,'pt-BR'));const previous=by.get(cnj);if(previous&&JSON.stringify(previous.cells)!==JSON.stringify(cells)){conflicts.add(cnj);continue;}by.set(cnj,{cnj,cells});}
 for(const id of conflicts)by.delete(id);return {rows:[...by.values()],conflicts:[...conflicts],ignored,identity};}
-function script(p,allSheets){return `// RAF Auditoria PRO — Office Scripts v3 — cores nas linhas originais — dados privados; não compartilhe este script.
+function script(p,allSheets){return `// RAF Auditoria PRO — Office Scripts v4 — localização e conferência por processo — dados privados; não compartilhe este script.
  // Execute em uma cópia .xlsx da planilha original. simular=true apenas confere.
  // Não altera o PJe. Número CNJ é a chave; nenhuma linha é criada ou removida.
 interface RAFCell {header:string;value:string;expected:string|null;source:boolean;}
@@ -35,6 +35,9 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
   const problemas: string[] = [];
   let linhas = 0, alteracoes = 0, iguais = 0, conflitos = 0, abas = 0, coloridas = 0;
   const detalhes: string[] = [];
+  const localizacoes: string[] = [];
+  let verdes=0, amarelas=0, vermelhas=0, azuis=0, neutras=0, verificadas=0, divergentes=0;
+  let totalLocalizacoes=0;
   let firstSheet: ExcelScript.Worksheet | undefined;
   let firstRow = 0, firstCol = 0;
   const sheets = todasAsAbas ? workbook.getWorksheets() : [workbook.getActiveWorksheet()];
@@ -71,6 +74,7 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
     while(right+1<nc&&names[right+1]!==''&&!names[right+1].endsWith(' raf'))right++;
     const colors: RAFColor[] = [];
     let sheetColored=0;
+    const colorChecks: {row:number;col:number;color:string;cnj:string;status:string}[] = [];
     const sheetFirst=first+matches[0].row;
     if(!firstSheet&&sheet.getVisibility()===ExcelScript.SheetVisibility.visible){firstSheet=sheet;firstRow=sheetFirst;firstCol=col0+pc;}
     const fields = new Map<string,RAFCell>();
@@ -108,6 +112,8 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
           colors.push({row,col:start,width,color});
           if(c<start||c>=start+width)colors.push({row,col:c,width:1,color});
           sheetColored++;
+          if(field.value==='Regular')verdes++;else if(field.value==='Atenção')amarelas++;else if(field.value==='Irregular')vermelhas++;else if(field.value==='Resolvido')azuis++;else neutras++;
+          colorChecks.push({row,col:col0+pc,color,cnj:m.item.cnj,status:field.value});
         }
       }
       if(same){iguais++;continue;}
@@ -116,6 +122,7 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
     alteracoes+=writes.length;
     coloridas+=sheetColored;
     detalhes.push(sheetName+": "+matches.length+" linhas localizadas; "+writes.length+" células "+(simular?"a atualizar":"atualizadas")+"; "+sheetColored+" linhas "+(simular?"a colorir":"coloridas")+"; primeira ocorrência na linha "+(sheetFirst+1)+".");
+    for (const check of colorChecks) {totalLocalizacoes++;if(localizacoes.length<100)localizacoes.push(sheetName+'!'+colLetters(check.col)+(check.row+1)+' | '+check.cnj+' | '+check.status);}
     if(simular)continue;
     const usedNew = new Set<number>();writes.forEach(w=>{if(added.has(w.col))usedNew.add(w.col);});
     for (const c of Array.from(added.keys())) {const name=added.get(c);if(name!==undefined&&usedNew.has(c)){const h=sheet.getCell(row0+header,c);h.setValue(literal(name));h.getFormat().getFont().setBold(true);h.getFormat().getFill().setColor("#DCE7F2");}}
@@ -135,16 +142,26 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
       sheet.getRangeByIndexes(c.row,c.col,cj-ci,c.width).getFormat().getFill().setColor(c.color);
       ci=cj;
     }
+    // Validação de leitura da cor no CNJ, limitada a 100 registros por aba.
+    for(const check of colorChecks.slice(0,100)){
+      const actual=sheet.getCell(check.row,check.col).getFormat().getFill().getColor();
+      if(actual&&actual.replace('#','').toUpperCase()===check.color.replace('#','').toUpperCase())verificadas++;
+      else {divergentes++;problemas.push(sheetName+'!'+colLetters(check.col)+(check.row+1)+': cor esperada '+check.color+', leitura '+String(actual));}
+    }
   }
   const missing=data.filter(r=>!encontrados.has(r.cnj)).map(r=>r.cnj);
   const resumo=(simular?"SIMULAÇÃO — nenhuma célula alterada":"ATUALIZAÇÃO RAF")+": "+encontrados.size+" processos encontrados de "+data.length+"; "+linhas+" linhas em "+abas+" aba(s); "+alteracoes+" alterações "+(simular?"previstas":"aplicadas")+"; "+coloridas+" linhas "+(simular?"a colorir":"coloridas")+"; "+iguais+" valores já iguais; "+conflitos+" conflitos/células protegidas; "+missing.length+" processos não encontrados.";
   console.log(resumo);
   if(detalhes.length)console.log(detalhes.join("\\n"));
+  console.log("Classificações: "+verdes+" regulares, "+amarelas+" atenção, "+vermelhas+" irregulares, "+azuis+" resolvidos, "+neutras+" não analisados.");
+  if(!simular)console.log("Verificação da cor na célula CNJ: "+verificadas+" confirmadas; "+divergentes+" divergentes (até 100 por aba).");
+  if(localizacoes.length)console.log("LOCALIZAÇÃO DOS PROCESSOS (use a caixa de nome do Excel):\\n"+localizacoes.join("\\n")+(totalLocalizacoes>localizacoes.length?"\\n... lista limitada a 100 ocorrências.":""));
   if(!simular&&firstSheet){firstSheet.activate();firstSheet.getCell(firstRow,firstCol).select();}
   if(missing.length)console.log("CNJs não encontrados: "+missing.slice(0,100).join(", ")+(missing.length>100?" ...":""));
   if(problemas.length)console.log(problemas.slice(0,100).join("\\n")+(problemas.length>100?"\\n...":""));
   return resumo;
 }
+function colLetters(n:number):string {let out='';for(let i=n+1;i>0;i=Math.floor((i-1)/26))out=String.fromCharCode(65+(i-1)%26)+out;return out;}
 function normHeader(s:string):string{return s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
 function isProcessHeader(s:string):boolean{return /^(processo|n processo|n do processo|numero processo|numero do processo|numero cnj|cnj|processo judicial|nup|processo numero|n o processo)$/.test(normHeader(s));}
 function cnjKey(s:string):string {const t=s.trim();return /^(?:\\d{7}-\\d{2}\\.\\d{4}\\.\\d\\.\\d{2}\\.\\d{4}|\\d{20})$/.test(t)?t.replace(/\\D/g,""):"";}
