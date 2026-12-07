@@ -1060,12 +1060,12 @@ function openDayDetails(n){
  const date=iso(n),block=reason(n),event=baseEvent(n)||localLegalEvent(n),place=sel();
  const inRows=calc?.rows.find(r=>r.n===n),onStart=calc?.start===n,onDue=calc?.due===n;
  const kind=block?.type||(event&&['ESTADUAL','MUNICIPAL'].includes(event.type)?'FERIADO_LOCAL_INATIVO':'SEM IMPEDIMENTO CADASTRADO');
- const kindNames={'FINAL DE SEMANA':'Fim de semana','RECESSO':'Suspensão legal (CPC, art. 220)','MANUAL':'Ocorrência informada pelo usuário','EXCLUSAO_USUARIO':'Exclusão individual não homologada','ESCOLHA_USUARIO_TJRJ':'Exclusão escolhida pelo usuário (não homologada)','SUSPENSAO_TJRJ':'Suspensão TJRJ cadastrada','NACIONAL':'Feriado nacional','ESTADUAL':'Feriado estadual','MUNICIPAL':'Feriado municipal','FERIADO_LOCAL_INATIVO':'Feriado local identificado — não aplicado'};
+ const kindNames={'FINAL DE SEMANA':'Fim de semana','RECESSO':'Suspensão legal (CPC, art. 220)','MANUAL':'Ocorrência informada pelo usuário','EXCLUSAO_USUARIO':'Exclusão individual não homologada','ESCOLHA_USUARIO_TJRJ':'Exclusão escolhida pelo usuário (não homologada)','SUSPENSAO_TJRJ':'Suspensão TJRJ cadastrada','FERIADO_FORENSE_TJRJ':'Feriado forense confirmado do TJRJ','NACIONAL':'Feriado nacional','ESTADUAL':'Feriado estadual','MUNICIPAL':'Feriado municipal','FERIADO_LOCAL_INATIVO':'Feriado local identificado — não aplicado'};
  const typeLabel=kindNames[kind]||'Dia sem impedimento cadastrado';
  const title=block?.name||(kind==='FERIADO_LOCAL_INATIVO'?event.name+' (não considerado neste cálculo)':onDue?'Vencimento calculado':inRows?.count!=null?'Dia útil contado':'Nenhum impedimento conhecido na base');
  let scope='Calendário de '+place.cityName+'/'+place.uf;
  if(kind==='NACIONAL')scope='Nacional (Brasil)';
- else if(kind==='SUSPENSAO_TJRJ')scope='TJRJ · RJ (conforme ato cadastrado)';
+ else if(kind==='SUSPENSAO_TJRJ'||kind==='FERIADO_FORENSE_TJRJ')scope='TJRJ · RJ (conforme ato cadastrado)';
  else if(kind==='EXCLUSAO_USUARIO')scope='Exclusão individual somente no navegador: '+place.cityName+'/'+place.uf;
  else if(kind==='ESCOLHA_USUARIO_TJRJ')scope='Decisão local do usuário: '+place.cityName+'/'+place.uf+'; alcance do ato não comprovado';
  else if(kind==='ESTADUAL')scope='Estado de '+(event?.scope?.uf||place.uf);
