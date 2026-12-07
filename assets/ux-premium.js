@@ -107,9 +107,10 @@
     window.addEventListener('raf-account-login',updateAccess);
     window.addEventListener('storage',updateAccess);
     updateAccess();
-    const restricted=new Set(['manual','agenda','historyPauta','central','serventia','procedimentos']);
+    const restricted=new Set(['manual','agenda','auditoria','historyPauta','central','serventia','procedimentos']);
     const destinations = [
       {label:'RAF Pauta PRO 3.1',detail:'Acompanhe a pauta atual sem login ou entre para conferir e editar.',icon:'file',action:'pauta',keys:'pauta audiência pdf conferência',art:'assets/pauta-premium/hero-auditoria.webp'},
+      {label:'RAF Auditoria',detail:'Confira processos em sequência, registre ocorrências e retome a análise.',icon:'file',action:'auditoria',keys:'auditoria processos conferência relatório excel',art:'assets/pauta-premium/hero-auditoria.webp'},
       {label:'RAF Agenda',detail:'Organize o expediente e consulte conferências pela data do trabalho ou da audiência.',icon:'calendar',action:'agenda',keys:'agenda expediente histórico audiência',art:'assets/pauta-premium/hero-calendario.webp'},
       {label:'Histórico de conferências',detail:'Localize os totais registrados por qualquer uma das duas datas.',icon:'history',action:'historyPauta',keys:'histórico pauta registro banco',art:'assets/pauta-premium/hero-indicadores.webp'},
       {label:'Central Operacional',detail:'Acompanhe rotinas e consulte ocorrências de pauta.',icon:'shield',action:'central',keys:'central rotina ocorrência'},
@@ -168,7 +169,7 @@
         'Sua lista aparecerá aqui quando você copiar uma certidão nesta sessão.');
     }
     function action(key) {
-      const routes={manual:'manual.html',pauta:'pauta.html',agenda:'agenda.html',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/',library:'prazos/'};if(routes[key]){if((key==='pauta'||restricted.has(key))&&window.RAFLoginModal){window.RAFLoginModal.open(routes[key],destinations.find(d=>d.action===key)?.label,key==='pauta');return;}window.location.assign(routes[key]);return;}
+      const routes={manual:'manual.html',pauta:'pauta.html',agenda:'agenda.html',auditoria:'agenda.html?view=auditoria',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/',library:'prazos/'};if(routes[key]){if((key==='pauta'||restricted.has(key))&&window.RAFLoginModal){window.RAFLoginModal.open(routes[key],destinations.find(d=>d.action===key)?.label,key==='pauta');return;}window.location.assign(routes[key]);return;}
       const target = {
         calc:'navCalc',certidoes:'navCertidoes',balcao:'navBalcaoVirtual',manual:'navManual',
         calendar:'navCalendar',sources:'rafNewsOpen'
