@@ -128,3 +128,12 @@ html[data-theme=dark] .aud-classification .aud-row-resolvido .aud-cell{backgroun
 .aud-review-dialog{font:14px 'Segoe UI',system-ui,sans-serif}.aud-review-dialog .btn{font-size:13px}
 @media(max-width:700px){.aud-table th,.aud-table td,.aud-table .aud-proc{font-size:13px}.aud-table thead th{font-size:12px}.aud-workspace .btn{font-size:12px}}
 @media print{.aud-pages{display:none}}
+
+/* Linha ativa como no RAF Pauta; somente a célula com contorno é copiada por Ctrl+C. */
+.aud-table .aud-row-active .aud-cell{background-image:linear-gradient(#2563eb10,#2563eb10)}
+.aud-table .aud-row-active .aud-rownum{box-shadow:inset 4px 0 var(--aud-sheet-select);color:var(--accent);font-weight:800}
+.aud-table .aud-row-active .aud-cell.aud-active{background-image:linear-gradient(#2563eb20,#2563eb20);box-shadow:inset 0 0 0 2px var(--aud-sheet-select)}
+.aud-original .aud-row-active .aud-cell[style*="background-color"]{background-image:linear-gradient(#2563eb10,#2563eb10)}
+.aud-original .aud-row-active .aud-cell.aud-active{background-image:linear-gradient(#2563eb20,#2563eb20)}
+.aud-table .aud-cell:not(:has(.aud-editor)){user-select:none}
+@media print{.aud-table .aud-row-active .aud-cell{background-image:none;box-shadow:none}.aud-table .aud-row-active .aud-rownum{box-shadow:none}}
