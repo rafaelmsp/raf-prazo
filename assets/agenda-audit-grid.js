@@ -13,14 +13,17 @@ function refreshColumns(){
  for(const r of state.audits)if(r.extra&&typeof r.extra==='object')for(const [k,v] of Object.entries(r.extra)){names.add(k);if(String(v??'').trim())filled.add('extra:'+k);}
  const all=baseCols.concat([...names].map(k=>['extra:'+k,k,sourceWidth(k)])),byKey=new Map(all.map(c=>[c[0],c])),layout=activeLayout(),ordered=[];
  function add(k){const c=byKey.get(k);if(!c)return;const w=originalMode()?window.RAFAuditStyles?.width(layout?.widths?.[k]):null;ordered.push([k,originalMode()?(layout?.headers?.[k]||c[1]):c[1],w||c[2]]);byKey.delete(k);}
- // Original report fields first, in the imported worksheet order; empty extra columns last.
+ // Colunas preenchidas primeiro, inclusive campos de auditoria já preenchidos.
  const order=layout?.order||[];
+ const preferredSource=[...names].filter(k=>filled.has('extra:'+k)).sort((a,b)=>{const rank=k=>/tarefa/.test(headerNorm(k))?0:/ultimo movimento/.test(headerNorm(k))?1:2;return rank(a)-rank(b);});
  add('proc');
+ for(const k of preferredSource.filter(k=>/tarefa|ultimo movimento/.test(headerNorm(k))))add('extra:'+k);
  for(const k of order)if(k.startsWith('extra:')&&filled.has(k))add(k);
- const preferred=[...names].filter(k=>filled.has('extra:'+k)).sort((a,b)=>{const rank=k=>/tarefa/.test(headerNorm(k))?0:/ultimo movimento/.test(headerNorm(k))?1:2;return rank(a)-rank(b);});
- for(const k of preferred)add('extra:'+k);
- // Operational fields immediately after the report, without empty columns between them.
- for(const k of ['status','notes','date','phase','tag','issue','action','dest'])add(k);
+ for(const k of preferredSource)add('extra:'+k);
+ add('status');
+ const operational=['notes','date','phase','tag','issue','action','dest'];
+ for(const k of operational)if(state.audits.some(r=>String(r[k]??'').trim()))add(k);
+ for(const k of operational)add(k);
  for(const k of order)add(k);
  for(const k of [...byKey.keys()])add(k);
  cols=ordered;
