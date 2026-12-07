@@ -2,9 +2,9 @@
 (function(){
 const A=window.RAFAccount,root=new URL('../',document.currentScript.src);
 if(!A)return;
-const routes=Object.freeze({manual:'manual.html',pauta:'pauta.html',agenda:'agenda.html',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/'});
-const labels={manual:'Manual do 2º JEC',pauta:'RAF Pauta PRO',agenda:'RAF Agenda',historyPauta:'Histórico de conferências',central:'Central Operacional',serventia:'RAF Serventia',procedimentos:'RAF Procedimentos'};
-const nav={navManual:'manual',navPautaPro:'pauta',navRafAgenda:'agenda',navRafCentral:'central',navRafServentia:'serventia',navRafProcedimentos:'procedimentos'};
+const routes=Object.freeze({manual:'manual.html',pauta:'pauta.html',agenda:'agenda.html',auditoria:'agenda.html?view=auditoria',historyPauta:'agenda.html?history=1',central:'central/',serventia:'serventia/',procedimentos:'procedimentos/'});
+const labels={manual:'Manual do 2º JEC',pauta:'RAF Pauta PRO',agenda:'RAF Agenda',auditoria:'RAF Auditoria',historyPauta:'Histórico de conferências',central:'Central Operacional',serventia:'RAF Serventia',procedimentos:'RAF Procedimentos'};
+const nav={navManual:'manual',navPautaPro:'pauta',navRafAgenda:'agenda',navRafAuditoria:'auditoria',navRafCentral:'central',navRafServentia:'serventia',navRafProcedimentos:'procedimentos'};
 const protectedPaths=new Map([['manual.html','manual'],['pauta.html','pauta'],['agenda.html','agenda'],['agenda-dezembro.html','agenda'],['central/','central'],['central/index.html','central'],['serventia/','serventia'],['serventia/index.html','serventia'],['procedimentos/','procedimentos'],['procedimentos/index.html','procedimentos']]);
 let modal,busy=false,checking=false,goal=null,returnFocus=null;
 function safePath(value){try{const u=new URL(value,root);if(u.origin===root.origin&&u.pathname.startsWith(root.pathname)&&protectedPaths.has(u.pathname.slice(root.pathname.length)))return u.href}catch{}return null}
