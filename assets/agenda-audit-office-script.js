@@ -18,7 +18,7 @@ if(r.auditSourceProc&&key(r.auditSourceProc)!==key(r.proc))identity++;
 if(!Object.keys(changes).length)continue;const cnj=key(r.auditSourceProc||r.proc);if(!cnj){ignored++;continue;}
 const cells=Object.values(changes).sort((a,b)=>a.header.localeCompare(b.header,'pt-BR'));const previous=by.get(cnj);if(previous&&JSON.stringify(previous.cells)!==JSON.stringify(cells)){conflicts.add(cnj);continue;}by.set(cnj,{cnj,cells});}
 for(const id of conflicts)by.delete(id);return {rows:[...by.values()],conflicts:[...conflicts],ignored,identity};}
-function script(p,allSheets){return `// RAF Auditoria PRO — Office Scripts v4 — localização e conferência por processo — dados privados; não compartilhe este script.
+function script(p,allSheets){return `// RAF Auditoria PRO — Office Scripts v5 — leitura e coloração em blocos — dados privados; não compartilhe este script.
  // Execute em uma cópia .xlsx da planilha original. simular=true apenas confere.
  // Não altera o PJe. Número CNJ é a chave; nenhuma linha é criada ou removida.
 interface RAFCell {header:string;value:string;expected:string|null;source:boolean;}
@@ -37,15 +37,16 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
   const detalhes: string[] = [];
   const localizacoes: string[] = [];
   let verdes=0, amarelas=0, vermelhas=0, azuis=0, neutras=0, verificadas=0, divergentes=0;
-  let totalLocalizacoes=0;
+  let totalLocalizacoes=0, blocosCor=0;
   let firstSheet: ExcelScript.Worksheet | undefined;
   let firstRow = 0, firstCol = 0;
   const sheets = todasAsAbas ? workbook.getWorksheets() : [workbook.getActiveWorksheet()];
   for (const sheet of sheets) {
+    const sheetName=sheet.getName();
     const used = sheet.getUsedRange(true);
     if (!used) continue;
     const row0 = used.getRowIndex(), col0 = used.getColumnIndex(), nr = used.getRowCount(), nc = used.getColumnCount();
-    if (nr < 2 || nc < 1 || nc > 200 || nr > 100000) {problemas.push(sheet.getName()+": dimensão fora do limite; aba ignorada.");continue;}
+    if (nr < 2 || nc < 1 || nc > 200 || nr > 100000) {problemas.push(sheetName+": dimensão fora do limite; aba ignorada.");continue;}
     const top = sheet.getRangeByIndexes(row0,col0,Math.min(nr,30),nc).getTexts();
     let header = -1, pc = -1;
     for(let r=0;r<top.length;r++){
@@ -60,13 +61,13 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
     for(let i=0;i<count;i++){const cnj = cnjKey(keyRange[i][0]);const item=porProcesso.get(cnj);if(item){matches.push({row:i,item});encontrados.add(cnj);}}
     if(!matches.length) continue;
     abas++;linhas+=matches.length;
-    const sheetName = sheet.getName();
     const tableBounds: RAFTableBounds[] = [];
     for (const table of sheet.getTables()) {
       if(table.getRowCount()===0)continue;
       const body=table.getRangeBetweenHeaderAndTotal();
       const tc=body.getColumnIndex(),tw=body.getColumnCount(),tr=body.getRowIndex();
-      if(col0+pc>=tc&&col0+pc<tc+tw)tableBounds.push({first:tr,last:tr+body.getRowCount()-1,col:tc,width:tw});
+      const th=body.getRowCount();
+      if(col0+pc>=tc&&col0+pc<tc+tw)tableBounds.push({first:tr,last:tr+th-1,col:tc,width:tw});
     }
     // Sem tabela estruturada: use somente o bloco de cabeçalhos contíguos do CNJ.
     let left=pc,right=pc;
@@ -87,14 +88,24 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
       const f = fields.get(n);
       if (!f) continue;
       const idx=names.map((t,i)=>t===n?i:-1).filter(i=>i>=0);
-      if(idx.length>1 || idx.length===1&&idx[0]===pc){blocked.add(n);problemas.push(sheet.getName()+": cabeçalho ambíguo "+f.header);continue;}
+      if(idx.length>1 || idx.length===1&&idx[0]===pc){blocked.add(n);problemas.push(sheetName+": cabeçalho ambíguo "+f.header);continue;}
       if(idx.length===1){colMap.set(n,col0+idx[0]);continue;}
-      if(f.source){blocked.add(n);problemas.push(sheet.getName()+": coluna original ausente "+f.header);continue;}
+      if(f.source){blocked.add(n);problemas.push(sheetName+": coluna original ausente "+f.header);continue;}
       if(next>=16384){blocked.add(n);continue;}
       colMap.set(n,next);added.set(next,f.header);next++;
     }
+    // Leituras matriciais somente das colunas necessárias, sem ler célula por célula.
     const columns = new Map<number,{texts:string[][];formulas:string[][]}>();
-    for (const c of Array.from(colMap.values())) {if(!added.has(c)&&!columns.has(c)){const range=sheet.getRangeByIndexes(first,c,count,1);columns.set(c,{texts:range.getTexts(),formulas:range.getFormulas()});}}
+    const existing=Array.from(new Set(Array.from(colMap.values()).filter(c=>!added.has(c)))).sort((a,b)=>a-b);
+    let ec=0;
+    while(ec<existing.length){
+      const start=existing[ec];let end=ec+1;
+      while(end<existing.length&&existing[end]===existing[end-1]+1&&end-ec<8&&count*(end-ec+1)<=50000)end++;
+      const width=end-ec,range=sheet.getRangeByIndexes(first,start,count,width);
+      const texts=range.getTexts(),formulas=range.getFormulas();
+      for(let i=0;i<width;i++){const offset=i;columns.set(start+i,{texts:texts.map(row=>[row[offset]]),formulas:formulas.map(row=>[row[offset]])});}
+      ec=end;
+    }
     const writes: RAFWrite[]=[];
     for(const m of matches) for(const field of m.item.cells){
       const n=normHeader(field.header),c=colMap.get(n);
@@ -132,21 +143,28 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
       while(end<writes.length&&writes[end].col===start.col&&writes[end].row===start.row+(end-at)&&values.length<500){values.push([literal(writes[end].value)]);end++;}
       sheet.getRangeByIndexes(start.row,start.col,values.length,1).setValues(values);at=end;
     }
-    // Pinta as células da linha original, mesmo quando a situação já estava gravada.
-    // Agrupa intervalos adjacentes de mesma cor para reduzir chamadas ao Excel.
+    // Agrupa inclusive linhas não contíguas da mesma cor; não inclui linhas alheias.
     colors.sort((a,b)=>a.col-b.col||a.width-b.width||a.row-b.row);
+    const areas = new Map<string,string[]>();
     let ci=0;
     while(ci<colors.length){
       const c=colors[ci];let cj=ci+1;
       while(cj<colors.length&&colors[cj].col===c.col&&colors[cj].width===c.width&&colors[cj].color===c.color&&colors[cj].row===c.row+cj-ci)cj++;
-      sheet.getRangeByIndexes(c.row,c.col,cj-ci,c.width).getFormat().getFill().setColor(c.color);
-      ci=cj;
+      const address=colLetters(c.col)+(c.row+1)+":"+colLetters(c.col+c.width-1)+(c.row+cj-ci);
+      const list=areas.get(c.color)||[];list.push(address);areas.set(c.color,list);ci=cj;
     }
-    // Validação de leitura da cor no CNJ, limitada a 100 registros por aba.
-    for(const check of colorChecks.slice(0,100)){
-      const actual=sheet.getCell(check.row,check.col).getFormat().getFill().getColor();
-      if(actual&&actual.replace('#','').toUpperCase()===check.color.replace('#','').toUpperCase())verificadas++;
-      else {divergentes++;problemas.push(sheetName+'!'+colLetters(check.col)+(check.row+1)+': cor esperada '+check.color+', leitura '+String(actual));}
+    for(const color of Array.from(areas.keys())){
+      const addresses=areas.get(color)||[];
+      for(let i=0;i<addresses.length;i+=80){sheet.getRanges(addresses.slice(i,i+80).join(",")).getFormat().getFill().setColor(color);blocosCor++;}
+    }
+    // Confere até 100 CNJs por aba, em grupos de cor, após terminar as gravações.
+    const checks = new Map<string,string[]>();
+    for(const check of colorChecks.slice(0,100)){const list=checks.get(check.color)||[];list.push(colLetters(check.col)+(check.row+1));checks.set(check.color,list);}
+    for(const color of Array.from(checks.keys())){
+      const addresses=checks.get(color)||[];
+      const actual=sheet.getRanges(addresses.join(",")).getFormat().getFill().getColor();
+      if(actual&&actual.replace('#','').toUpperCase()===color.replace('#','').toUpperCase())verificadas+=addresses.length;
+      else {divergentes+=addresses.length;problemas.push(sheetName+": grupo com cor não confirmada "+color+" ("+addresses.join(",")+")");}
     }
   }
   const missing=data.filter(r=>!encontrados.has(r.cnj)).map(r=>r.cnj);
@@ -154,7 +172,7 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
   console.log(resumo);
   if(detalhes.length)console.log(detalhes.join("\\n"));
   console.log("Classificações: "+verdes+" regulares, "+amarelas+" atenção, "+vermelhas+" irregulares, "+azuis+" resolvidos, "+neutras+" não analisados.");
-  if(!simular)console.log("Verificação da cor na célula CNJ: "+verificadas+" confirmadas; "+divergentes+" divergentes (até 100 por aba).");
+  if(!simular)console.log("Coloração em "+blocosCor+" blocos. Verificação agrupada da cor na célula CNJ: "+verificadas+" confirmadas; "+divergentes+" não confirmadas (até 100 por aba).");
   if(localizacoes.length)console.log("LOCALIZAÇÃO DOS PROCESSOS (use a caixa de nome do Excel):\\n"+localizacoes.join("\\n")+(totalLocalizacoes>localizacoes.length?"\\n... lista limitada a 100 ocorrências.":""));
   if(!simular&&firstSheet){firstSheet.activate();firstSheet.getCell(firstRow,firstCol).select();}
   if(missing.length)console.log("CNJs não encontrados: "+missing.slice(0,100).join(", ")+(missing.length>100?" ...":""));
