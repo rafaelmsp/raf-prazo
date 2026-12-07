@@ -99,7 +99,7 @@ if(!td)return;
 if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();if(!e.repeat)undoReview();return;}
 if(e.ctrlKey||e.metaKey||e.altKey)return;
 const digit=/^Numpad[0-4]$/.test(e.code)?e.code.slice(-1):/^[0-4]$/.test(e.key)?e.key:null;
-if(digit!==null&&!e.shiftKey){e.preventDefault();if(e.repeat)return;const k=['novo','regular','atencao','irregular','resolvido'][Number(digit)],id=selection.id;if(k==='atencao'||k==='irregular')reviewDialog(id,k);else markReview(id,k);return;}
+if(digit!==null&&!e.shiftKey){e.preventDefault();if(e.repeat)return;const k=['novo','regular','atencao','irregular','resolvido'][Number(digit)],id=selection.id;if(k==='irregular')reviewDialog(id,k);else markReview(id,k);return;}
 if(e.key==='F6'){e.preventDefault();if(!e.repeat){const next=nextReview(selection.id);if(next)selectProcess(next.id);else toast('Nenhum outro processo não analisado neste filtro.');}return;}
  if(e.key==='F2'){e.preventDefault();if(e.repeat)return;startEdit(td);return;}if(e.key==='Enter'){e.preventDefault();const rs=records(),i=rs.findIndex(r=>r.id===selection.id),next=rs[i+(e.shiftKey?-1:1)];if(next)choose(next.id,selection.col);return;}const delta={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(!delta)return;const rs=records(),i=rs.findIndex(r=>r.id===selection.id);if(i<0)return;e.preventDefault();choose(rs[Math.max(0,Math.min(rs.length-1,i+delta[0]))].id,Math.max(0,Math.min(cols.length-1,selection.col+delta[1])),e.shiftKey);});
 document.addEventListener('copy',e=>{if(page!=='auditoria'||editingCell||!e.target.closest('.aud-sheet'))return;const t=matrix();if(t){e.clipboardData.setData('text/plain',t);e.preventDefault();}});
