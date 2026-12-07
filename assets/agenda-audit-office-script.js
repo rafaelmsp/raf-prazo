@@ -18,12 +18,14 @@ if(r.auditSourceProc&&key(r.auditSourceProc)!==key(r.proc))identity++;
 if(!Object.keys(changes).length)continue;const cnj=key(r.auditSourceProc||r.proc);if(!cnj){ignored++;continue;}
 const cells=Object.values(changes).sort((a,b)=>a.header.localeCompare(b.header,'pt-BR'));const previous=by.get(cnj);if(previous&&JSON.stringify(previous.cells)!==JSON.stringify(cells)){conflicts.add(cnj);continue;}by.set(cnj,{cnj,cells});}
 for(const id of conflicts)by.delete(id);return {rows:[...by.values()],conflicts:[...conflicts],ignored,identity};}
-function script(p,allSheets){return `// RAF Auditoria PRO — Office Scripts v2 — dados privados; não compartilhe este script.
+function script(p,allSheets){return `// RAF Auditoria PRO — Office Scripts v3 — cores nas linhas originais — dados privados; não compartilhe este script.
  // Execute em uma cópia .xlsx da planilha original. simular=true apenas confere.
  // Não altera o PJe. Número CNJ é a chave; nenhuma linha é criada ou removida.
 interface RAFCell {header:string;value:string;expected:string|null;source:boolean;}
 interface RAFRow {cnj:string;cells:RAFCell[];}
 interface RAFWrite {row:number;col:number;value:string;}
+interface RAFColor {row:number;col:number;width:number;color:string;}
+interface RAFTableBounds {first:number;last:number;col:number;width:number;}
 function main(workbook: ExcelScript.Workbook, simular: boolean = false): string {
   const data: RAFRow[] = ${JSON.stringify(p.rows).replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')};
   const todasAsAbas: boolean = ${allSheets?'true':'false'};
@@ -31,7 +33,10 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
   data.forEach(r => porProcesso.set(r.cnj,r));
   const encontrados = new Set<string>();
   const problemas: string[] = [];
-  let linhas = 0, alteracoes = 0, iguais = 0, conflitos = 0, abas = 0;
+  let linhas = 0, alteracoes = 0, iguais = 0, conflitos = 0, abas = 0, coloridas = 0;
+  const detalhes: string[] = [];
+  let firstSheet: ExcelScript.Worksheet | undefined;
+  let firstRow = 0, firstCol = 0;
   const sheets = todasAsAbas ? workbook.getWorksheets() : [workbook.getActiveWorksheet()];
   for (const sheet of sheets) {
     const used = sheet.getUsedRange(true);
@@ -52,6 +57,22 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
     for(let i=0;i<count;i++){const cnj = cnjKey(keyRange[i][0]);const item=porProcesso.get(cnj);if(item){matches.push({row:i,item});encontrados.add(cnj);}}
     if(!matches.length) continue;
     abas++;linhas+=matches.length;
+    const sheetName = sheet.getName();
+    const tableBounds: RAFTableBounds[] = [];
+    for (const table of sheet.getTables()) {
+      if(table.getRowCount()===0)continue;
+      const body=table.getRangeBetweenHeaderAndTotal();
+      const tc=body.getColumnIndex(),tw=body.getColumnCount(),tr=body.getRowIndex();
+      if(col0+pc>=tc&&col0+pc<tc+tw)tableBounds.push({first:tr,last:tr+body.getRowCount()-1,col:tc,width:tw});
+    }
+    // Sem tabela estruturada: use somente o bloco de cabeçalhos contíguos do CNJ.
+    let left=pc,right=pc;
+    while(left>0&&names[left-1]!==''&&!names[left-1].endsWith(' raf'))left--;
+    while(right+1<nc&&names[right+1]!==''&&!names[right+1].endsWith(' raf'))right++;
+    const colors: RAFColor[] = [];
+    let sheetColored=0;
+    const sheetFirst=first+matches[0].row;
+    if(!firstSheet&&sheet.getVisibility()===ExcelScript.SheetVisibility.visible){firstSheet=sheet;firstRow=sheetFirst;firstCol=col0+pc;}
     const fields = new Map<string,RAFCell>();
     matches.forEach(m=>m.item.cells.forEach(c=>{const n=normHeader(c.header);if(!fields.has(n))fields.set(n,c);}));
     const colMap = new Map<string,number>();
@@ -75,12 +96,26 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
       const n=normHeader(field.header),c=colMap.get(n);
       if(blocked.has(n)||c===undefined){conflitos++;continue;}
       const current=columns.get(c),old=current?current.texts[m.row][0]:"",formula=current?current.formulas[m.row][0]:"";
-      if(old===field.value){iguais++;continue;}
-      if(typeof formula==="string"&&formula.startsWith("=")){conflitos++;problemas.push(sheet.getName()+" linha "+(first+m.row+1)+": fórmula preservada em "+field.header);continue;}
-      if(field.source&&field.expected!==null&&old!==field.expected){conflitos++;problemas.push(sheet.getName()+" linha "+(first+m.row+1)+": valor original divergente em "+field.header);continue;}
+      const same=old===field.value;
+      if(typeof formula==="string"&&formula.startsWith("=")){if(same){iguais++;continue;}conflitos++;problemas.push(sheetName+" linha "+(first+m.row+1)+": fórmula preservada em "+field.header);continue;}
+      if(!same&&field.source&&field.expected!==null&&old!==field.expected){conflitos++;problemas.push(sheetName+" linha "+(first+m.row+1)+": valor original divergente em "+field.header);continue;}
+      if(n===normHeader("Situação RAF")){
+        const color=statusColor(field.value);
+        if(color){
+          const row=first+m.row;
+          const tb=tableBounds.find(t=>row>=t.first&&row<=t.last);
+          const start=tb?tb.col:col0+left,width=tb?tb.width:right-left+1;
+          colors.push({row,col:start,width,color});
+          if(c<start||c>=start+width)colors.push({row,col:c,width:1,color});
+          sheetColored++;
+        }
+      }
+      if(same){iguais++;continue;}
       writes.push({row:first+m.row,col:c,value:field.value});
     }
     alteracoes+=writes.length;
+    coloridas+=sheetColored;
+    detalhes.push(sheetName+": "+matches.length+" linhas localizadas; "+writes.length+" células "+(simular?"a atualizar":"atualizadas")+"; "+sheetColored+" linhas "+(simular?"a colorir":"coloridas")+"; primeira ocorrência na linha "+(sheetFirst+1)+".");
     if(simular)continue;
     const usedNew = new Set<number>();writes.forEach(w=>{if(added.has(w.col))usedNew.add(w.col);});
     for (const c of Array.from(added.keys())) {const name=added.get(c);if(name!==undefined&&usedNew.has(c)){const h=sheet.getCell(row0+header,c);h.setValue(literal(name));h.getFormat().getFont().setBold(true);h.getFormat().getFill().setColor("#DCE7F2");}}
@@ -90,13 +125,22 @@ function main(workbook: ExcelScript.Workbook, simular: boolean = false): string 
       while(end<writes.length&&writes[end].col===start.col&&writes[end].row===start.row+(end-at)&&values.length<500){values.push([literal(writes[end].value)]);end++;}
       sheet.getRangeByIndexes(start.row,start.col,values.length,1).setValues(values);at=end;
     }
-    // Apenas a coluna de situação RAF recebe cores; a formatação original fica intacta.
-    const sc=colMap.get(normHeader("Situação RAF"));
-    if(sc!==undefined){const statusWrites=writes.filter(w=>w.col===sc);let i=0;while(i<statusWrites.length){const a=statusWrites[i];let j=i+1;while(j<statusWrites.length&&statusWrites[j].row===a.row+j-i&&statusWrites[j].value===a.value)j++;const color=statusColor(a.value);if(color)sheet.getRangeByIndexes(a.row,sc,j-i,1).getFormat().getFill().setColor(color);i=j;}}
+    // Pinta as células da linha original, mesmo quando a situação já estava gravada.
+    // Agrupa intervalos adjacentes de mesma cor para reduzir chamadas ao Excel.
+    colors.sort((a,b)=>a.col-b.col||a.width-b.width||a.row-b.row);
+    let ci=0;
+    while(ci<colors.length){
+      const c=colors[ci];let cj=ci+1;
+      while(cj<colors.length&&colors[cj].col===c.col&&colors[cj].width===c.width&&colors[cj].color===c.color&&colors[cj].row===c.row+cj-ci)cj++;
+      sheet.getRangeByIndexes(c.row,c.col,cj-ci,c.width).getFormat().getFill().setColor(c.color);
+      ci=cj;
+    }
   }
   const missing=data.filter(r=>!encontrados.has(r.cnj)).map(r=>r.cnj);
-  const resumo=(simular?"SIMULAÇÃO — nenhuma célula alterada":"ATUALIZAÇÃO RAF")+": "+encontrados.size+" processos encontrados de "+data.length+"; "+linhas+" linhas em "+abas+" aba(s); "+alteracoes+" alterações "+(simular?"previstas":"aplicadas")+"; "+iguais+" valores já iguais; "+conflitos+" conflitos/células protegidas; "+missing.length+" processos não encontrados.";
+  const resumo=(simular?"SIMULAÇÃO — nenhuma célula alterada":"ATUALIZAÇÃO RAF")+": "+encontrados.size+" processos encontrados de "+data.length+"; "+linhas+" linhas em "+abas+" aba(s); "+alteracoes+" alterações "+(simular?"previstas":"aplicadas")+"; "+coloridas+" linhas "+(simular?"a colorir":"coloridas")+"; "+iguais+" valores já iguais; "+conflitos+" conflitos/células protegidas; "+missing.length+" processos não encontrados.";
   console.log(resumo);
+  if(detalhes.length)console.log(detalhes.join("\\n"));
+  if(!simular&&firstSheet){firstSheet.activate();firstSheet.getCell(firstRow,firstCol).select();}
   if(missing.length)console.log("CNJs não encontrados: "+missing.slice(0,100).join(", ")+(missing.length>100?" ...":""));
   if(problemas.length)console.log(problemas.slice(0,100).join("\\n")+(problemas.length>100?"\\n...":""));
   return resumo;
@@ -107,6 +151,6 @@ function cnjKey(s:string):string {const t=s.trim();return /^(?:\\d{7}-\\d{2}\\.\
 function literal(s:string):string{return /^[\\s]*[=+\\-@]/.test(s)?"'"+s:s;}
 function statusColor(s:string):string {switch(s){case "Regular":return "#DCFCE7";case "Atenção":return "#FEF3C7";case "Irregular":return "#FEE2E2";case "Resolvido":return "#DBEAFE";case "Não analisado":return "#F1F5F9";default:return "";}}
 `;}
-function open(){const box=document.createElement('dialog');box.className='aud-bulk-dialog aud-script-dialog';box.innerHTML='<h2>Gerar script TypeScript para Excel</h2><p class="small muted">O script atualiza o XLSX original pelo CNJ, preserva as outras células e adiciona os campos RAF necessários. Use uma cópia do original. Scripts contêm dados processuais.</p><label>Data da auditoria<select data-period></select></label><label><input type="checkbox" data-all checked> Procurar em todas as abas com coluna de processo</label><p data-summary role="status"></p><textarea data-code readonly rows="10" spellcheck="false" placeholder="O script gerado aparecerá aqui"></textarea><div class="row wrap"><button class="btn primary" data-generate>Gerar script</button><button class="btn" data-copy disabled>Copiar TypeScript</button><button class="btn" data-download disabled>Baixar .ts</button><button class="btn" data-close>Fechar</button></div><p class="small muted">No Excel: Automação → Novo Script → Editor de código → cole e execute. Use simular=true para conferir antes de gravar.</p>';document.body.append(box);const period=box.querySelector('[data-period]'),summary=box.querySelector('[data-summary]'),output=box.querySelector('[data-code]'),copy=box.querySelector('[data-copy]'),dl=box.querySelector('[data-download]');period.append(new Option('Todas as datas',''));for(const d of [...new Set(state.audits.map(r=>r.date))].sort().reverse())period.append(new Option(d.split('-').reverse().join('/'),d));let generated='';function build(){const p=payload(state.audits.filter(r=>!period.value||r.date===period.value),state.auditExcelLayouts);summary.textContent=p.rows.length+' processos com alterações exportáveis · '+p.conflicts.length+' CNJs com versões divergentes ignorados (selecione a data) · '+p.ignored+' CNJs inválidos · '+p.identity+' números editados (identificador original preservado).';if(!p.rows.length){generated=output.value='';copy.disabled=dl.disabled=true;return;}generated=script(p,box.querySelector('[data-all]').checked);output.value=generated;copy.disabled=dl.disabled=false;}box.querySelector('[data-generate]').onclick=build;period.onchange=()=>{generated=output.value='';copy.disabled=dl.disabled=true;};box.querySelector('[data-all]').onchange=period.onchange;copy.onclick=()=>{if(generated)copyText(generated);};dl.onclick=()=>{if(generated)download('RAF_Auditoria_Atualizar_Excel_'+today()+'.ts',generated,'text/plain;charset=utf-8');};box.querySelector('[data-close]').onclick=()=>box.close();box.addEventListener('close',()=>box.remove(),{once:true});box.showModal();build();}
+function open(){const box=document.createElement('dialog');box.className='aud-bulk-dialog aud-script-dialog';box.innerHTML='<h2>Gerar script TypeScript para Excel</h2><p class="small muted">O script atualiza o XLSX original pelo CNJ, colore as linhas conferidas e adiciona os campos RAF necessários, sem alterar os outros processos. Use uma cópia do original. Scripts contêm dados processuais.</p><label>Data da auditoria<select data-period></select></label><label><input type="checkbox" data-all checked> Procurar em todas as abas com coluna de processo</label><p data-summary role="status"></p><textarea data-code readonly rows="10" spellcheck="false" placeholder="O script gerado aparecerá aqui"></textarea><div class="row wrap"><button class="btn primary" data-generate>Gerar script</button><button class="btn" data-copy disabled>Copiar TypeScript</button><button class="btn" data-download disabled>Baixar .ts</button><button class="btn" data-close>Fechar</button></div><p class="small muted">No Excel: Automação → Novo Script → Editor de código → cole e execute. Use simular=true para conferir antes de gravar.</p>';document.body.append(box);const period=box.querySelector('[data-period]'),summary=box.querySelector('[data-summary]'),output=box.querySelector('[data-code]'),copy=box.querySelector('[data-copy]'),dl=box.querySelector('[data-download]');period.append(new Option('Todas as datas',''));for(const d of [...new Set(state.audits.map(r=>r.date))].sort().reverse())period.append(new Option(d.split('-').reverse().join('/'),d));let generated='';function build(){const p=payload(state.audits.filter(r=>!period.value||r.date===period.value),state.auditExcelLayouts);summary.textContent=p.rows.length+' processos com alterações exportáveis · '+p.conflicts.length+' CNJs com versões divergentes ignorados (selecione a data) · '+p.ignored+' CNJs inválidos · '+p.identity+' números editados (identificador original preservado).';if(!p.rows.length){generated=output.value='';copy.disabled=dl.disabled=true;return;}generated=script(p,box.querySelector('[data-all]').checked);output.value=generated;copy.disabled=dl.disabled=false;}box.querySelector('[data-generate]').onclick=build;period.onchange=()=>{generated=output.value='';copy.disabled=dl.disabled=true;};box.querySelector('[data-all]').onchange=period.onchange;copy.onclick=()=>{if(generated)copyText(generated);};dl.onclick=()=>{if(generated)download('RAF_Auditoria_Atualizar_Excel_'+today()+'.ts',generated,'text/plain;charset=utf-8');};box.querySelector('[data-close]').onclick=()=>box.close();box.addEventListener('close',()=>box.remove(),{once:true});box.showModal();build();}
 window.RAFAuditScript=Object.freeze({track,open,payload,script});
 })();
