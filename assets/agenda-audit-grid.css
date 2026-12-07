@@ -188,3 +188,9 @@ html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-resolvido .a
 
 /* Motivos agrupados, com seleção múltipla e rolagem somente na lista. */
 .aud-review-dialog{width:min(650px,94vw);max-height:90dvh;overflow:auto}.aud-reason-groups{display:grid;gap:12px;max-height:48dvh;overflow-y:auto;padding:3px 5px 7px 2px;margin:8px 0;overscroll-behavior:contain}.aud-reason-group h3{font-size:12px;font-weight:750;color:var(--muted);margin:0 0 6px;letter-spacing:.02em}.aud-reason-group+.aud-reason-group{border-top:1px solid var(--line);padding-top:10px}.aud-reason-group .aud-reasons{margin:0;gap:6px}.aud-reason-group .aud-reasons .btn{white-space:normal;text-align:left;font-size:13px;min-height:32px}.aud-reason-group .aud-reasons [aria-pressed=true]{background:#dbeafe;color:#174a91;border-color:#2563eb;box-shadow:inset 0 0 0 1px #2563eb}html[data-theme=dark] .aud-reason-group .aud-reasons [aria-pressed=true]{background:#203e65;color:#e1efff;border-color:#82aaff}
+
+/* A cor importada tem prioridade sobre gradientes dos cabeçalhos e fundos do tema. */
+.aud-workspace .aud-table thead th[style*="background-color"]{background-image:none}
+.aud-workspace .aud-table thead th[style*="color:"] .aud-sort{color:inherit}
+.aud-workspace .aud-table td.aud-cell[style*="background-color"]:not(.aud-selected):not(.aud-active){background-image:none}
+.aud-workspace .aud-table td.aud-cell[style*="color:"] .aud-status{color:inherit}
