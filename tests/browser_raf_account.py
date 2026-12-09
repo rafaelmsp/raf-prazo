@@ -38,8 +38,8 @@ try:
   page.goto(url)
   expect(page.locator('#rafUxHome')).to_be_visible()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
-  assert page.locator('.raf-ux-tile').count()==13
-  assert page.locator('.raf-ux-access-badge[data-kind="private"]').count()==6
+  assert page.locator('.raf-ux-tile').count()==14
+  assert page.locator('.raf-ux-access-badge[data-kind="private"]').count()==7
   assert not calls
   page.goto(url+'prazos/')
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
@@ -87,7 +87,7 @@ try:
   expect(page.locator('#rafLoginModal')).to_be_hidden()
   expect(page.locator('#rafUxHome')).to_be_visible()
   expect(page.locator('#rafPublicLogout')).to_be_visible()
-  assert page.locator('.raf-ux-tile').count()==13
+  assert page.locator('.raf-ux-tile').count()==14
   page.goto(url)
   expect(page.locator('html')).to_have_attribute('data-raf-auth','public')
   expect(page.locator('#rafUxHome')).to_be_visible()

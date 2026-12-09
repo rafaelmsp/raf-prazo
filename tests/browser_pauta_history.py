@@ -24,8 +24,11 @@ def history(r):
   k=(v['work_date'],v['hearing_date'])
   if k in db:
    r.fulfill(status=409,content_type='application/json',body='{}');return
-  assert set(v)=={'work_date','hearing_date','counts','partial'}
-  db[k]={**v,'saved_at':'2026-11-30T16:00:00Z'}
+  assert set(v)=={'work_date','hearing_date','counts','partial','archive','archive_pdf_name','archive_pdf_base64'}
+  assert v['archive']['version']==2
+  assert [row['v'][1] for row in v['archive']['rows']]==['FICTICIO-001','FICTICIO-002']
+  assert v['archive_pdf_name'] is None and v['archive_pdf_base64'] is None
+  db[k]={**v,'has_archive':True,'saved_at':'2026-11-30T16:00:00Z'}
   result=[db[k]]
  elif method=='PATCH':
   if (w,h) in db and db[(w,h)]['saved_at']==stamp:
@@ -40,7 +43,11 @@ def history(r):
   for x in db.values():
    if any(lo<=x[col]<=hi for col,lo,hi in re.findall(r'(work_date|hearing_date)\.gte\.(\d{4}-\d\d-\d\d),\1\.lte\.(\d{4}-\d\d-\d\d)',expr)):
     result.append(x)
- r.fulfill(status=200,content_type='application/json',body=json.dumps(result))
+ fields=set(q.get('select',[''])[0].split(','))
+ response=[{key:value for key,value in row.items() if key in fields} for row in result]
+ if method=='GET' and 'archive' not in fields:
+  assert 'FICTICIO' not in json.dumps(response)
+ r.fulfill(status=200,content_type='application/json',body=json.dumps(response))
 def cloud(r):
  r.fulfill(status=200,content_type='application/json',body=json.dumps([dict(id=1,revision=0,generation=None,payload=None,pdf_name=None,updated_at='2026-11-30T16:00:00Z')]))
 try:
@@ -62,9 +69,9 @@ try:
   expect(a.locator('#historyHearing')).to_have_value('2026-12-01')
   expect(a.locator('#historySummary')).to_contain_text('2/2 conferidos')
   a.locator('#historyCommit').click()
-  expect(a.locator('#historySummary')).to_contain_text('Histórico salvo')
+  expect(a.locator('#historySummary')).to_contain_text('Pauta detalhada arquivada')
   assert db[('2026-11-30','2026-12-01')]['counts']==[0,1,0,1,0,0,0,0]
-  assert 'FICTICIO' not in json.dumps(list(db.values()))
+  assert db[('2026-11-30','2026-12-01')]['archive']['rows'][0]['n']=='não publicar'
   a.locator('#proDialog button').first.click()
   a.locator('#clearAll').click()
   expect(a.locator('#body tr')).to_have_count(0)
