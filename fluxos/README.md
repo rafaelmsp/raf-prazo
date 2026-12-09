@@ -26,7 +26,7 @@ Abra `http://localhost:8080/fluxos/` e `http://localhost:8080/fluxos/editor.html
 
 ## Aceite ainda pendente
 
-- Homologação em Chromium real e em Android/iOS, incluindo exportação/importação de arquivos, foco do teclado, ícones SVG, fullscreen, arraste e minimapa.
+- Complementar os testes funcionais realizados no Chrome headless (ver relatório QA), especialmente foco completo de teclado, fullscreen nativo e dispositivos físicos Android/iOS.
 - Auditoria visual dos temas, contraste, legibilidade, comportamento com zoom e renderização em escala; 60 FPS é meta, não resultado certificado.
 - Transferência do banner WebP original e acervo restante do kit.
 - Modelagem integral e revisão autorizada do inventário privado; nenhuma regra real está homologada.
@@ -34,4 +34,4 @@ Abra `http://localhost:8080/fluxos/` e `http://localhost:8080/fluxos/editor.html
 
 ## Controle de progresso
 
-45% do projeto global: planejamento (10), auditoria/backup (10), inventário e esquema (10), geometria do motor (5), procedimento guiado (5), editor de rascunhos (5). Os últimos 5 pontos do motor dependem da homologação real em navegador e em escala. A implementação Cinematic completa e as demais etapas permanecem em aberto.
+50% do projeto global: planejamento (10), auditoria/backup (10), inventário e esquema (10), geometria do motor (5), procedimento guiado (5), editor de rascunhos (5), validação funcional em Chrome real e renderização de escala sintética (5). Consulte [QA-20261209.md](QA-20261209.md) para os resultados e ressalvas. A homologação final de desempenho, acessibilidade, dispositivos físicos, a implementação Cinematic completa e as demais etapas permanecem em aberto.
