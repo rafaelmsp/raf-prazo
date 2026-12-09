@@ -194,3 +194,10 @@ html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-resolvido .a
 .aud-workspace .aud-table thead th[style*="color:"] .aud-sort{color:inherit}
 .aud-workspace .aud-table td.aud-cell[style*="background-color"]:not(.aud-selected):not(.aud-active){background-image:none}
 .aud-workspace .aud-table td.aud-cell[style*="color:"] .aud-status{color:inherit}
+
+/* Abas inferiores do arquivo importado */
+.aud-sheet-tabs{display:flex;align-items:center;gap:4px;flex:0 0 auto;overflow-x:auto;min-width:0;margin:0 10px;padding:2px 4px 3px;background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.aud-sheet-tabs-label{font-size:11px;font-weight:650;color:var(--muted);white-space:nowrap;padding:0 8px}
+.aud-sheet-tab{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;white-space:nowrap;cursor:pointer;font:600 12px 'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 7px 7px;padding:6px 12px}
+.aud-sheet-tab.active{color:var(--accent);box-shadow:inset 0 -3px var(--accent);font-weight:750;background:var(--panel)}
+.aud-sheet-tab span{color:var(--muted);font-size:10px;font-weight:500}.aud-sheet-tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}@media print{.aud-sheet-tabs{display:none!important}}
