@@ -208,3 +208,11 @@ html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-resolvido .a
 .aud-sheet-load{flex-shrink:0;white-space:nowrap;font:650 12px 'Segoe UI',system-ui,sans-serif;color:var(--accent);background:var(--panel);border:1px dashed var(--accent);border-radius:5px;min-height:28px;padding:5px 11px;cursor:pointer}
 .aud-sheet-load:hover{background:#2563eb14}.aud-sheet-load:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 body.aud-expanded .aud-sheet{flex:1 1 0;min-height:120px}
+
+/* Modo de foco da planilha: preserva filtros, atalhos e abas inferiores. */
+.aud-view-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.aud-view-tools .btn{font-size:12px;padding:5px 9px;min-height:28px}.aud-view-tools .aud-max-button{font-weight:700;color:var(--accent);border-color:var(--accent)}
+body.aud-table-max .aud-workspace{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;gap:5px;padding:6px 0 4px;border-radius:0;border:0;background:var(--panel);overflow:auto;box-shadow:none}
+body.aud-table-max .aud-workspace>.aud-head,body.aud-table-max .aud-workspace>.aud-metrics,body.aud-table-max .aud-workspace>.aud-progress,body.aud-table-max .aud-workspace>p{display:none}
+body.aud-table-max .aud-workspace>.aud-sheet{flex:1 1 0;min-height:100px;max-height:none;border-radius:5px;margin-left:5px;margin-right:5px}body.aud-table-max .aud-workspace>.aud-toolbar,body.aud-table-max .aud-workspace>.aud-info,body.aud-table-max .aud-workspace>.aud-sheet-tabs{flex:0 0 auto;margin-left:5px;margin-right:5px}
+.aud-cloud-state[data-aud-cloud-level="ok"]{color:#137744;background:#dcfce7;border-color:#86efac}.aud-cloud-state[data-aud-cloud-level="pending"]{color:#854d0e;background:#fef3c7;border-color:#fcd34d}.aud-cloud-state[data-aud-cloud-level="error"]{color:#991b1b;background:#fee2e2;border-color:#fca5a5}.aud-view-tools .aud-cloud-state{font-size:11px;white-space:nowrap}
+@media print{body.aud-table-max .aud-workspace{position:static;display:block;overflow:visible}.aud-view-tools{display:none!important}}
