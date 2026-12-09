@@ -114,7 +114,7 @@ commit.onclick=async()=>{
   save(target?'Auditoria comparada com Excel atualizado':'Auditoria importada',totals.add+' novo(s) · '+totals.update+' atualizados · '+batches.length+' abas · '+name);
   if(!storageOK)throw Error('Limite ou falha no armazenamento local. Exporte um backup e reduza o arquivo.');
  }catch(e){state=old;await archived?.rollback();if(!originalMeta)await window.RAFAuditFiles.remove(original.id).catch(()=>{});commit.disabled=false;commit.textContent=previousLabel;toast(e.message+' Nenhum registro anterior foi substituído.');return;}
- box.close();window.RAFAuditGrid.refresh();toast(batches.length+' aba(s) importadas · '+totals.add+' novos · '+totals.update+' atualizados'+(skipped.length?' · '+skipped.length+' abas não importadas':'')+'.');
+ box.close();window.RAFAuditGrid.refresh();toast(batches.length+' aba(s) importadas · '+totals.add+' novos · '+totals.update+' atualizados'+(skipped.length?' · '+skipped.length+' abas não importadas':'')+'. Iniciando sincronização online.');void window.RAFAuditCloud?.afterImport();
 };selectSheet();}
 async function exportXlsx(headers,rows,styles={}){try{
 const E=await load('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js','ExcelJS'),wb=new E.Workbook(),ws=wb.addWorksheet('Auditoria');
