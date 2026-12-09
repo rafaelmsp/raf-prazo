@@ -41,6 +41,7 @@ function smoke(files){
  nodes.viewport.emit("pointerdown",{pointerType:"mouse",button:0,pointerId:1,clientX:100,clientY:100});const left=nodes.viewport.scrollLeft;nodes.viewport.emit("pointermove",{pointerId:1,clientX:50,clientY:100});nodes.viewport.emit("pointerup",{pointerId:1});flush();check("Arraste altera scroll e encerra captura",nodes.viewport.scrollLeft>left&&!nodes.viewport.classes.has("dragging"));
  nodes.theme.click();check("Tema alternado",doc.documentElement.dataset.theme==="light");
  nodes.motion.click();check("Movimento reduzido",doc.body.classes.has("reduce"));
+ nodes.economy.click();check("Modo leve",doc.body.classes.has("economy")&&nodes.economy.getAttribute("aria-pressed")==="true");nodes.economy.click();check("Modo leve desativado",!doc.body.classes.has("economy"));
  nodes["nav-toggle"].click();nodes["detail-toggle"].click();flush();check("Painéis recolhíveis",doc.body.classes.has("hide-nav")&&doc.body.classes.has("hide-detail"));
  nodes.presentation.click();flush();check("Apresentação",doc.body.classes.has("present"));doc.emit("keydown",{key:"Escape"});flush();check("Escape retorna da apresentação",!doc.body.classes.has("present"));
  nodes.back.click();flush();check("Volta ao mapa",nodes.back.hidden&&!!byId("mp14"));
