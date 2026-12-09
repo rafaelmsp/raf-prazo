@@ -1,10 +1,10 @@
 name: RAF Pauta - sincronizacao online
 on:
   pull_request:
-    paths: ['pauta.html','assets/pauta-cloud.js','assets/pauta-premium.js','assets/pauta-premium.css','assets/pauta-premium/**','assets/pauta-history-*.js','agenda.html','agenda-dezembro.html','tests/browser_pauta_cloud.py','tests/browser_pauta_history.py','tests/browser_raf_account.py','assets/raf-account.js','assets/raf-account.css','assets/raf-modal-login.js','assets/raf-modal-login.css','pauta-publica.html','assets/pauta-publica.js','assets/pauta-publica.css','.github/workflows/testar-pauta-online.yml']
+    paths: ['pauta.html','assets/pauta-cloud.js','assets/pauta-premium.js','assets/pauta-premium.css','assets/pauta-premium/**','assets/pauta-history-*.js','agenda.html','agenda-dezembro.html','tests/browser_pauta_cloud.py','tests/browser_pauta_history.py','tests/browser_raf_account.py','tests/browser_audit_history.py','assets/agenda-audit-*.js','assets/raf-account.js','assets/raf-account.css','assets/raf-modal-login.js','assets/raf-modal-login.css','pauta-publica.html','assets/pauta-publica.js','assets/pauta-publica.css','.github/workflows/testar-pauta-online.yml']
   push:
     branches: [main]
-    paths: ['pauta.html','assets/pauta-cloud.js','assets/pauta-premium.js','assets/pauta-premium.css','assets/pauta-premium/**','assets/pauta-history-*.js','agenda.html','agenda-dezembro.html','tests/browser_pauta_cloud.py','tests/browser_pauta_history.py','tests/browser_raf_account.py','assets/raf-account.js','assets/raf-account.css','assets/raf-modal-login.js','assets/raf-modal-login.css','pauta-publica.html','assets/pauta-publica.js','assets/pauta-publica.css','.github/workflows/testar-pauta-online.yml']
+    paths: ['pauta.html','assets/pauta-cloud.js','assets/pauta-premium.js','assets/pauta-premium.css','assets/pauta-premium/**','assets/pauta-history-*.js','agenda.html','agenda-dezembro.html','tests/browser_pauta_cloud.py','tests/browser_pauta_history.py','tests/browser_raf_account.py','tests/browser_audit_history.py','assets/agenda-audit-*.js','assets/raf-account.js','assets/raf-account.css','assets/raf-modal-login.js','assets/raf-modal-login.css','pauta-publica.html','assets/pauta-publica.js','assets/pauta-publica.css','.github/workflows/testar-pauta-online.yml']
 permissions:
   contents: read
 jobs:
@@ -22,3 +22,5 @@ jobs:
       - run: python tests/browser_pauta_history.py
 
       - run: python tests/browser_raf_account.py
+
+      - run: python tests/browser_audit_history.py

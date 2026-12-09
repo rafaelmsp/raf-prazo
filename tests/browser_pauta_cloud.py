@@ -75,8 +75,13 @@ try:
   c.locator('#cloudSync').click()
   expect(c.locator('#body')).to_contain_text('Precisa conferir')
   a.evaluate("selected=rows[0];mark(3,false)")
+  expect(a.get_by_role('radiogroup', name='Motivo de retirada')).to_be_visible()
+  a.locator('input[name="withdrawReason"]').first.check()
+  reason=a.locator('input[name="withdrawReason"]:checked').get_attribute('value')
+  a.get_by_role('button', name='OK — Salvar motivo').click()
   expect(a.locator('#cloudBadge')).to_have_text('Online')
   assert state['payload']['rows'][0]['s']==3
+  assert reason in state['payload']['rows'][0]['n']
   c.locator('#cloudSync').click()
   expect(c.locator('#body')).to_contain_text('Retirado de pauta')
   a.evaluate("selected=rows[0];mark(5,false)")
