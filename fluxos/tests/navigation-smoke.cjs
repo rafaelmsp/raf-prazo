@@ -1,10 +1,10 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const paths=["fluxos/navigation.js","fluxos/layout.js","fluxos/catalog.js","fluxos/app-v3.js","fluxos/index.html","procedimentos/engine.js","procedimentos/demo.js"];
+const paths=["fluxos/guide.js","fluxos/navigation.js","fluxos/layout.js","fluxos/catalog.js","fluxos/app-v3.js","fluxos/index.html","procedimentos/engine.js","procedimentos/demo.js"];
 const files=Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.resolve(__dirname,'../..',p),'utf8')]));
 function smoke(files){
  const load=src=>{const module={exports:{}};new Function("module",src)(module);return module.exports};
- const nav=load(files["fluxos/navigation.js"]),geo=load(files["fluxos/layout.js"]),api=load(files["fluxos/catalog.js"]),eng=load(files["procedimentos/engine.js"]),demo={};new Function("window",files["procedimentos/demo.js"])(demo);
+ const guide=load(files["fluxos/guide.js"]),nav=load(files["fluxos/navigation.js"]),geo=load(files["fluxos/layout.js"]),api=load(files["fluxos/catalog.js"]),eng=load(files["procedimentos/engine.js"]),demo={};new Function("window",files["procedimentos/demo.js"])(demo);
  class Node{
   constructor(tag="div"){this.tagName=tag;this.children=[];this.attrs={};this.dataset={};this.style={};this.events={};this.hidden=false;this.disabled=false;this.value="";this.textContent="";this.scrollLeft=0;this.scrollTop=0;this.clientWidth=700;this.clientHeight=400;this.classes=new Set();this.classList={add:(...xs)=>xs.forEach(x=>this.classes.add(x)),remove:(...xs)=>xs.forEach(x=>this.classes.delete(x)),contains:x=>this.classes.has(x),toggle:(x,b)=>{const next=b===undefined?!this.classes.has(x):b;next?this.classes.add(x):this.classes.delete(x);return next}}}
   setAttribute(k,v){this.attrs[k]=String(v);if(k==="class")this.classes=new Set(String(v).split(" "));if(k.startsWith("data-"))this.dataset[k.slice(5)]=String(v)}
@@ -18,7 +18,7 @@ function smoke(files){
  }
  const ids=[...files["fluxos/index.html"].matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);const nodes=Object.fromEntries(ids.map(id=>[id,new Node()]));const win=new Node(),doc=new Node();doc.getElementById=id=>nodes[id];doc.createElement=tag=>new Node(tag);doc.createElementNS=(ns,tag)=>new Node(tag);doc.body=new Node();doc.documentElement=new Node();doc.documentElement.dataset.theme="dark";
  const rafCallbacks=[];let rafId=0;const raf=f=>{rafCallbacks.push(f);return ++rafId};const flush=()=>{while(rafCallbacks.length)rafCallbacks.shift()()};
- new Function("window","document","RAFNavigation","RAFGraphLayout","RAFGraphCatalog","RAFProcedureEngine","RAFProcedureDemo","matchMedia","requestAnimationFrame","localStorage","ResizeObserver","DOMPoint",files["fluxos/app-v3.js"])(win,doc,nav,geo,api,eng,demo.RAFProcedureDemo,()=>({matches:false}),raf,{getItem(){return null},setItem(){}},undefined,class{constructor(x,y){this.x=x;this.y=y}matrixTransform(){return this}});
+ new Function("window","document","RAFGuide","RAFNavigation","RAFGraphLayout","RAFGraphCatalog","RAFProcedureEngine","RAFProcedureDemo","matchMedia","requestAnimationFrame","localStorage","ResizeObserver","DOMPoint",files["fluxos/app-v3.js"])(win,doc,guide,nav,geo,api,eng,demo.RAFProcedureDemo,()=>({matches:false}),raf,{getItem(){return null},setItem(){}},undefined,class{constructor(x,y){this.x=x;this.y=y}matrixTransform(){return this}});
  win.emit("DOMContentLoaded");flush();
  const checks=[],check=(name,value)=>{if(!value)throw new Error(name+": "+nodes.error.textContent);checks.push(name)},graph=nodes.graph,byId=id=>graph.querySelectorAll("[data-node]").find(n=>n.dataset.node===id);
  check("Inicialização sem erro",!nodes.error.textContent&&nodes.loader.hidden);
@@ -26,6 +26,14 @@ function smoke(files){
  byId("mp02").click();flush();check("Expansão abre exemplo existente",!!byId("demo-P-02"));byId("mp03").click();flush();check("Área vazia exibe pendência",!!byId("mp03-pending"));
  byId("demo-P-02").click();flush();check("Abre diagrama de seis nós",graph.querySelectorAll("[data-node]").length===6&&!nodes.back.hidden);
  byId("n-q2").click();flush();check("Ficha e realce de percurso",nodes["node-title"].textContent.length>0&&graph.querySelectorAll("[data-edge]").some(n=>n.classes.has("active")));
+ nodes["guide-toggle"].click();flush();check("Guia começa no início",!nodes["guide-panel"].hidden&&nodes["guide-choices"].children.length===1);
+ nodes["guide-choices"].children[0].click();flush();check("Guia apresenta três escolhas",nodes["guide-choices"].children.length===3);
+ const noIdea=nodes["guide-choices"].children.find(b=>b.textContent.includes("Não sei"));noIdea.click();flush();check("Incerteza encaminha à revisão e encerra",nodes["guide-choices"].children.length===0&&nodes["guide-status"].textContent.includes("encerrado"));
+ check("Percurso realça duas conexões efetivamente escolhidas",graph.querySelectorAll("[data-edge]").filter(n=>n.classes.has("active")).length===2);
+ nodes["guide-back"].click();flush();check("Voltar reabre as escolhas",nodes["guide-choices"].children.length===3);
+ nodes["guide-reset"].click();flush();check("Reiniciar limpa o percurso",nodes["guide-choices"].children.length===1&&!graph.querySelectorAll("[data-edge]").some(n=>n.classes.has("active")));
+ nodes["guide-toggle"].click();flush();check("Sair do guia restaura seleção livre",nodes["guide-panel"].hidden);
+ byId("n-q2").click();flush();
  nodes.focus.click();flush();check("Foco amplia para pelo menos 100%",parseInt(nodes.zoom.value)>=100);
  const z=parseInt(nodes.zoom.value);nodes.plus.click();flush();check("Zoom altera escala",parseInt(nodes.zoom.value)>z);
  check("Minimapa renderizado",nodes.mini.children.length===7);
