@@ -201,3 +201,10 @@ html[data-theme="dark"] .aud-workspace .aud-classification .aud-row-resolvido .a
 .aud-sheet-tab{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;white-space:nowrap;cursor:pointer;font:600 12px 'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 7px 7px;padding:6px 12px}
 .aud-sheet-tab.active{color:var(--accent);box-shadow:inset 0 -3px var(--accent);font-weight:750;background:var(--panel)}
 .aud-sheet-tab span{color:var(--muted);font-size:10px;font-weight:500}.aud-sheet-tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}@media print{.aud-sheet-tabs{display:none!important}}
+
+/* Barra de abas permanentemente acessível, inclusive sem importação. */
+.aud-sheet-tabs{min-height:38px;flex-shrink:0;box-sizing:border-box;padding:4px 5px;gap:5px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:7px;margin-top:0}
+.aud-sheet-tab{min-height:28px;border-top:1px solid var(--line);border-radius:5px;padding:5px 12px}
+.aud-sheet-load{flex-shrink:0;white-space:nowrap;font:650 12px 'Segoe UI',system-ui,sans-serif;color:var(--accent);background:var(--panel);border:1px dashed var(--accent);border-radius:5px;min-height:28px;padding:5px 11px;cursor:pointer}
+.aud-sheet-load:hover{background:#2563eb14}.aud-sheet-load:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+body.aud-expanded .aud-sheet{flex:1 1 0;min-height:120px}
