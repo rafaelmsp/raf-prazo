@@ -1,10 +1,10 @@
 # RAF Fluxos V3 — laboratório Cinematic UX
 
-**Ambiente em desenvolvimento.** O conteúdo público utiliza apenas os quatro exemplos sintéticos do RAF Procedimentos. Não é um manual homologado, não executa atos e não contém o inventário restrito.
+**Ambiente em desenvolvimento.** O conteúdo público utiliza 13 exemplos sintéticos, incluindo nove diagramas recursais do RAF Procedimentos. Não é um manual homologado, não executa atos e não contém o inventário restrito.
 
 ## Navegação
 
-- `fluxos/index.html`: mapa geral, 14 áreas, minimapa, zoom, arraste e procedimento guiado.
+- `fluxos/index.html`: mapa geral, 15 áreas, minimapa, zoom, arraste e procedimento guiado.
 - `fluxos/editor.html`: edição local de um exemplo, criação e remoção de nós e conexões, validação estrutural, desfazer/refazer, importação e exportação JSON.
 - O editor não grava na nuvem, não publica alterações e não envia conteúdo a outros módulos. Dados ficam na memória; exporte um exemplo válido antes de fechar. Não inserir dados reais ou restritos.
 - Tema e modo leve são preferências locais.

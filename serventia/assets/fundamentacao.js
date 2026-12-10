@@ -406,7 +406,7 @@ window.RAF_LEGAL = {
           "Certificação e contagem complementar, quando compatíveis."
         ]
       ],
-      "O prazo do recurso é o da lei especial, não o prazo geral do CPC. Confira também os embargos dos arts. 48–50. Recebimento/admissibilidade é apreciação judicial."
+      "O prazo do recurso é o da lei especial, não o prazo geral do CPC. Confira também os embargos dos arts. 48–50. Recebimento/admissibilidade é apreciação judicial. Conferir contrarrazões ou decurso e autorização antes da remessa à Turma Recursal; após o retorno, analisar o acórdão, comunicações e providências cabíveis."
     ],
     "custas": [
       "Preparo, deserção e custas",

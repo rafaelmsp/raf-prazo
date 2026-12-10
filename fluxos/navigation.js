@@ -91,7 +91,23 @@ const AREAS=[
     "label": "Governança",
     "icon": "M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6zM8 12l3 3 5-6",
     "flowIds": []
-  }
+  },
+  {
+  "id": "mp15",
+  "label": "Recursos e Turma Recursal",
+  "icon": "M4 7h15m-5-5 5 5-5 5M20 17H5m5-5-5 5 5 5",
+  "flowIds": [
+    "demo-O-98",
+    "demo-O-90",
+    "demo-O-91",
+    "demo-O-92",
+    "demo-O-93",
+    "demo-O-94",
+    "demo-O-95",
+    "demo-O-96",
+    "demo-O-97"
+  ]
+}
 ];
 function overviewLayout(areas,openIds=[],catalog=[]){
  const expanded=new Set(openIds),byId=new Map(catalog.map(f=>[f.id,f])),nodes=[],edges=[],width=1240,w=274,h=82,gap=24;

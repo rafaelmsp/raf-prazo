@@ -18,7 +18,7 @@ function scaleTests(G,N,C){
   if(l.nodes.length!==count||l.edges.length!==edges.length||!bounds||last?.nodes.at(-1)!=='n'+(count-1))throw new Error('Escala inválida: '+count);
   results.push({nodes:count,edges:edges.length,layoutBounds:bounds,pathFound:true});
  }
- const all=N.overviewLayout(N.areas,N.areas.map(a=>a.id),[]);if(all.nodes.filter(n=>n.kind==='pending').length!==14)throw new Error('Mapa vazio incorreto');
+ const all=N.overviewLayout(N.areas,N.areas.map(a=>a.id),[]);if(all.nodes.filter(n=>n.kind==='pending').length!==15)throw new Error('Mapa vazio incorreto');
  return results;
 }
 console.table(scaleTests(G,N,C));

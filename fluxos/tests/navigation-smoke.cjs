@@ -22,7 +22,7 @@ function smoke(files){
  win.emit("DOMContentLoaded");flush();
  const checks=[],check=(name,value)=>{if(!value)throw new Error(name+": "+nodes.error.textContent);checks.push(name)},graph=nodes.graph,byId=id=>graph.querySelectorAll("[data-node]").find(n=>n.dataset.node===id);
  check("Inicialização sem erro",!nodes.error.textContent&&nodes.loader.hidden);
- check("Mapa geral com 14 áreas",graph.querySelectorAll("[data-node]").filter(n=>n.classes.has("category")).length===14);
+ check("Mapa geral com 15 áreas",graph.querySelectorAll("[data-node]").filter(n=>n.classes.has("category")).length===15);
  byId("mp02").click();flush();check("Expansão abre exemplo existente",!!byId("demo-P-02"));byId("mp03").click();flush();check("Área vazia exibe pendência",!!byId("mp03-pending"));
  byId("demo-P-02").click();flush();check("Abre diagrama de seis nós",graph.querySelectorAll("[data-node]").length===6&&!nodes.back.hidden);
  byId("n-q2").click();flush();check("Ficha e realce de percurso",nodes["node-title"].textContent.length>0&&graph.querySelectorAll("[data-edge]").some(n=>n.classes.has("active")));
@@ -45,9 +45,12 @@ function smoke(files){
  nodes["nav-toggle"].click();nodes["detail-toggle"].click();flush();check("Painéis recolhíveis",doc.body.classes.has("hide-nav")&&doc.body.classes.has("hide-detail"));
  nodes.presentation.click();flush();check("Apresentação",doc.body.classes.has("present"));doc.emit("keydown",{key:"Escape"});flush();check("Escape retorna da apresentação",!doc.body.classes.has("present"));
  nodes.back.click();flush();check("Volta ao mapa",nodes.back.hidden&&!!byId("mp14"));
- nodes.all.click();flush();check("Expande 14 áreas",graph.querySelectorAll("[data-node]").filter(n=>n.getAttribute("aria-expanded")==="true").length===14);
- nodes.all.click();flush();check("Recolhe 14 áreas",graph.querySelectorAll("[data-node]").length===15);
+ nodes.all.click();flush();check("Expande 15 áreas",graph.querySelectorAll("[data-node]").filter(n=>n.getAttribute("aria-expanded")==="true").length===15);
+ nodes.all.click();flush();check("Recolhe 15 áreas",graph.querySelectorAll("[data-node]").length===16);
  nodes.search.value="tutela";nodes.search.emit("input");check("Busca filtra a área",nodes.flows.children.length===2&&nodes.flows.children[0].textContent.includes("Tutelas"));
+ nodes.search.value="turma recursal";nodes.search.emit("input");check("Busca encontra recursos",nodes.flows.children.some(n=>n.textContent.includes("Recursos e Turma Recursal")));
+ nodes.search.value="";nodes.search.emit("input");byId("mp15").click();flush();check("Mapa recursal com nove fluxos",Array.from({length:9},(_,i)=>byId("demo-O-"+(90+i))).every(Boolean));
+ byId("demo-O-94").click();flush();byId("n-q2").click();flush();check("Explicação de remessa",nodes["node-info"].textContent.includes("destino correto"));
  return checks;
 }
 console.log(smoke(files).join('\n'));

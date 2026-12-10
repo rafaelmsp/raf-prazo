@@ -85,9 +85,9 @@ window.RAF_CONTENT = {
     "Recursos e custas",
     "Organização administrativa da tramitação recursal.",
     [
-      "Acompanhamento da interposição e do retorno de recursos",
-      "Conferência de registros de prazos e custas",
-      "Apoio à preparação dos expedientes recursais"
+      "Identificação do recurso inominado, tempestividade e representação",
+      "Conferência do preparo ou gratuidade, intimações e contrarrazões",
+      "Conferência da remessa à Turma Recursal, retorno, acórdão e providências"
     ]
   ],
   "retornos-conclusoes": [
@@ -175,9 +175,9 @@ window.RAF_CONTENT = {
     "Tramitação recursal",
     "Fase aplicável quando há interposição de recurso.",
     [
-      "Registros de interposição e comunicações",
-      "Acompanhamento de custas e prazos",
-      "Remessa e retorno da instância recursal, quando cabível"
+      "Recurso inominado, tempestividade, representação e análise competente",
+      "Preparo ou gratuidade, intimação, contrarrazões ou decurso do prazo",
+      "Remessa autorizada à Turma Recursal, confirmação do envio, retorno e análise do acórdão"
     ]
   ],
   "cumprimento-execucao": [

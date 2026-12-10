@@ -54,10 +54,10 @@ function adaptProcedureBase(base,engine,{publicDemo=false}={}){
  if(publicDemo&&base.fonte.edicao!=='Demonstração pública')throw new Error('Origem não é demonstração pública');
  const flows=base.arvores_rascunho.map(a=>{
   const start='entry', map=k=>'n-'+k;
-  const nodes=[{id:start,kind:'start',label:'Início',role:'knowledge'}],edges=[{id:'entry-edge',from:start,to:map(a.inicio)}];
-  for(const [k,n] of Object.entries(a.nos)){nodes.push({id:map(k),kind:'decision',label:n.pergunta,role:'knowledge'});for(const [choice,label] of [['sim','Sim'],['nao','Não'],['nao_sei','Não sei — revisão']])edges.push({id:`e-${k}-${choice}`,from:map(k),to:map(n[choice]),condition:choice,label})}
+  const ficha=base.fichas.find(f=>f.id===a.fontes[0]),recursal=publicDemo&&/^O-9[0-8]$/.test(ficha.id);
+  const nodes=[{id:start,kind:'start',label:'Início',role:'knowledge',...(recursal?{instruction:'Exemplo público de consulta. Identifique a situação e confira a orientação autorizada. Referência geral: Lei 9.099/95, arts. 12-A e 41 a 46.'}:{})}],edges=[{id:'entry-edge',from:start,to:map(a.inicio)}];
+  for(const [k,n] of Object.entries(a.nos)){nodes.push({id:map(k),kind:'decision',label:n.pergunta,role:'knowledge',...(recursal?{instruction:ficha.etapas[Number(k.slice(1))-1]||ficha.ressalvas}:{})});for(const [choice,label] of [['sim','Sim'],['nao','Não'],['nao_sei','Não sei — revisão']])edges.push({id:`e-${k}-${choice}`,from:map(k),to:map(n[choice]),condition:choice,label})}
   for(const [k,t] of Object.entries(a.terminais))nodes.push({id:map(k),kind:'end',label:t.status==='revisao'?'Consultar revisão':'Consultar orientação',instruction:t.resultado,role:'knowledge'});
-  const ficha=base.fichas.find(f=>f.id===a.fontes[0]);
   return {id:a.id,title:ficha.titulo_inventario,category:engine.category(ficha),version:'0.1.0',status:publicDemo?'synthetic':'draft',classification:publicDemo?'public':'restricted',sources:publicDemo?[]:a.fontes.map(id=>({reference:id,version:base.fonte.edicao})),nodes,edges};
  });
  const catalog={schemaVersion:'1.0',flows};const result=validateCatalog(catalog,{publicDemo});if(!result.ok)throw new Error(result.errors.join('; '));return catalog;
