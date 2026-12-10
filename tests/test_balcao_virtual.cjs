@@ -29,7 +29,7 @@ test('Opening rules are preserved in copyable text',()=>{
 });
 test('Pages retain main calculator and load Balcao page',()=>{
  for(const file of [html,template]){
-  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=3','assets/balcao-virtual.css?v=1'])assert.ok(file.includes(part),part);
+  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=4','assets/balcao-virtual.css?v=1'])assert.ok(file.includes(part),part);
   assert.ok(file.includes('function renderCalendar()'));
   assert.ok(file.includes('rafEmbeddedBase'));
  }
@@ -41,4 +41,11 @@ test('Copy button receives correct text, without sending data',()=>{
  for(const part of ["navigator.clipboard.writeText(text)","document.execCommand('copy')","btn.setAttribute('aria-label'","copy(interpolated(p[2]),btn)",'id="rafBvSearch"','id="rafBvProcess"','id="rafBvReturn"'])assert.ok(js.includes(part),part);
  assert.ok(!/fetch\(|XMLHttpRequest|WebSocket/.test(js),'Clipboard module must not transmit user data');
  assert.ok(!/innerHTML\s*=\s*.*phrase/i.test(js),'Phrase text should use textContent, not HTML');
+});
+
+test('Third-party identification guidance preserves legal representation exceptions',()=>{
+ const phrase=phrases.find(p=>p[1]==="Atendimento a terceiros n\u00e3o habilitados nos autos");
+ assert.ok(phrase);
+ assert.equal(phrase[0],"Identifica\u00e7\u00e3o");
+ assert.equal(phrase[2],"Prezado(a), nos termos do art. 4\u00ba da Resolu\u00e7\u00e3o CNJ n\u00ba 372/2021, o atendimento pelo Balc\u00e3o Virtual \u00e9 destinado aos advogados e \u00e0s partes.\n\nPara solicita\u00e7\u00f5es de provid\u00eancias processuais, orientamos que o atendimento seja realizado pela pr\u00f3pria parte ou por advogado devidamente constitu\u00eddo nos autos, observadas as hip\u00f3teses legais de representa\u00e7\u00e3o.\n\nAgradecemos a compreens\u00e3o.");
 });

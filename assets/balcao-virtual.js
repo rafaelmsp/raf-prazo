@@ -14,6 +14,7 @@ const phrases=[
  ['Identificação','Câmera e OAB','Para darmos continuidade ao atendimento, solicitamos que mantenha a câmera ligada e apresente sua carteira da OAB. Agradecemos a colaboração.','modelo'],
  ['Identificação','Informar o número do processo','Por gentileza, informe o número completo do processo, no padrão CNJ, e a finalidade da solicitação.','modelo'],
  ['Identificação','Limite de três processos','Dr.(a), o atendimento contempla até 3 (três) processos por acesso. Para consultar outros processos, solicitamos um novo atendimento.','modelo'],
+ ["Identifica\u00e7\u00e3o","Atendimento a terceiros n\u00e3o habilitados nos autos","Prezado(a), nos termos do art. 4\u00ba da Resolu\u00e7\u00e3o CNJ n\u00ba 372/2021, o atendimento pelo Balc\u00e3o Virtual \u00e9 destinado aos advogados e \u00e0s partes.\n\nPara solicita\u00e7\u00f5es de provid\u00eancias processuais, orientamos que o atendimento seja realizado pela pr\u00f3pria parte ou por advogado devidamente constitu\u00eddo nos autos, observadas as hip\u00f3teses legais de representa\u00e7\u00e3o.\n\nAgradecemos a compreens\u00e3o.","modelo"],
  ['Consulta','Processando sua solicitação','Só um instante, pois estou processando sua solicitação.','base'],
  ['Consulta','Consultando o sistema','Peço apenas um momento enquanto faço a consulta.','base'],
  ['Consulta','Consulta no PJe','Peço apenas um momento enquanto faço a consulta no PJe.','modelo'],
