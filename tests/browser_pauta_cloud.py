@@ -76,14 +76,17 @@ try:
   expect(c.locator('#body')).to_contain_text('Precisa conferir')
   a.evaluate("selected=rows[0];mark(3,false)")
   expect(a.get_by_role('radiogroup', name='Motivo de retirada')).to_be_visible()
-  a.locator('input[name="withdrawReason"]').first.check()
+  a.get_by_role('radio', name='Execução de título', exact=True).check()
   reason=a.locator('input[name="withdrawReason"]:checked').get_attribute('value')
+  assert reason=='Execução de título'
   a.get_by_role('button', name='OK — Salvar motivo').click()
   expect(a.locator('#cloudBadge')).to_have_text('Online')
   assert state['payload']['rows'][0]['s']==3
-  assert reason in state['payload']['rows'][0]['n']
+  assert state['payload']['rows'][0]['n']=='Retirado de pauta — Execução de título'
+  expect(a.locator('#withdrawStats')).to_contain_text('Execução de título')
   c.locator('#cloudSync').click()
-  expect(c.locator('#body')).to_contain_text('Retirado de pauta')
+  expect(c.locator('#body')).to_contain_text('Retirado de pauta — Execução de título')
+  expect(c.locator('#withdrawStats')).to_contain_text('Execução de título')
   a.evaluate("selected=rows[0];mark(5,false)")
   expect(a.locator('#cloudBadge')).to_have_text('Online')
   assert state['payload']['rows'][0]['s']==5
