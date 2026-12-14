@@ -83,7 +83,7 @@ test('Menu Premium mantém legendas, largura correta e ícones sem duplicação'
 });
 
 test('Contadores da home refletem o catálogo Pauta atualizado',()=>{
-  assert.ok(ux.includes('id="rafUxTotalModels">27</strong>'));
+  assert.ok(ux.includes('id="rafUxTotalModels">28</strong>'));
   assert.ok(ux.includes('id="rafUxPautaModels">13</strong>'));
   assert.ok(ux.includes("models.filter(item=>item.group==='Pauta').length"));
   assert.ok(ux.includes("summary.total"));

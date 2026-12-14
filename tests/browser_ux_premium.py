@@ -94,7 +94,7 @@ def visit(browser,base,width):
     assert cat.get_attribute("aria-pressed")=="true"
     assert page.locator("#rafCertList .raf-cert-item").count()==13
     assert page.locator("#rafCertCount").inner_text().startswith("13 modelo")
-    assert page.evaluate("window.RafPrazoCertidoes.models().length")==27
+    assert page.evaluate("window.RafPrazoCertidoes.models().length")==28
     ids=page.evaluate("""() => window.RafPrazoCertidoes.models()
       .filter(m=>m.group==='Pauta'&&m.title.startsWith('* ')).map(m=>m.id)""")
     assert len(ids)==13 and len(set(ids))==13
@@ -143,7 +143,7 @@ def visit(browser,base,width):
     assert page.locator("#rafUxHome").is_visible()
     assert page.locator("#rafUxFavoritesList .raf-ux-model-shortcut").count()==1
     assert page.locator("#rafUxRecentsList .raf-ux-model-shortcut").count()==1
-    assert page.locator("#rafUxTotalModels").inner_text()=="27"
+    assert page.locator("#rafUxTotalModels").inner_text()=="28"
     assert page.locator("#rafUxPautaModels").inner_text()=="13"
     page.locator("#rafUxAllFavorites").click()
     assert page.locator("#rafCertView").is_visible()

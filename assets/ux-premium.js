@@ -78,7 +78,7 @@
       '<div class="raf-ux-hero"><span class="raf-ux-overline">RAF-PRAZO · FERRAMENTAS JURÍDICAS</span>',
       '<h1>Seu espaço de trabalho jurídico, mais simples.</h1>',
       '<p>Confira pautas, registre o trabalho na Agenda e consulte os procedimentos, prazos e certidões em uma única central.</p>',
-      '<div class="raf-ux-hero-stats"><span><strong id="rafUxTotalModels">27</strong> modelos de certidões</span>',
+      '<div class="raf-ux-hero-stats"><span><strong id="rafUxTotalModels">28</strong> modelos de certidões</span>',
       '<span><strong id="rafUxPautaModels">13</strong> modelos em Pauta</span></div>',
       '<div class="raf-ux-access"><span>Visão Geral aberta a todos. Os módulos internos exigem autorização.</span><a id="rafPublicLogin" href="login.html?next=index.html">Entrar na área restrita</a><button id="rafPublicLogout" type="button" hidden>Sair da conta RAF</button></div></div>',
       '<div class="raf-ux-section-head"><div><h2>Ferramentas de trabalho</h2><p>Os cartões indicam quais ferramentas são livres e quais são restritas.</p></div></div>',

@@ -19,12 +19,12 @@ const ctx = { document: {readyState:'loading',addEventListener(){}}, Set, Array,
 vm.runInNewContext(instrumented,ctx,{timeout:1500});
 const models = ctx.__certModels;
 
-test('Catálogo completo: 27 certidões, catorze fornecidas e 13 sugestões preservadas', () => {
-  assert.equal(models.length,27);
-  assert.equal(new Set(models.map(model=>model.id)).size,27);
+test('Catálogo completo: 28 certidões, quinze fornecidas e 13 sugestões preservadas', () => {
+  assert.equal(models.length,28);
+  assert.equal(new Set(models.map(model=>model.id)).size,28);
   const fornecidas = models.filter(model=>model.verified);
   const complementares = models.filter(model=>!model.verified);
-  assert.equal(fornecidas.length,14);
+  assert.equal(fornecidas.length,15);
   assert.equal(complementares.length,13);
   for(const model of fornecidas){
     assert.ok(model.title.startsWith('* '),model.title);
@@ -58,7 +58,8 @@ test('Redação literal preservada e repetição da audiência eliminada', () =>
     'Certifico que o feito foi retirado da pauta de audiências em face do AR negativo de index XXXX. Fica a parte autora intimada a se manifestar sobre o AR negativo.',
     'Certifico que compulsando o sistema SISCOR, verifiquei que houve erro na expedição da citação por AR. Sendo assim, remeto o processo para conclusão.',
     'Certifico que foi cumprida a determinação de desentranhamento, conforme despacho de index',
-    'Certifico que houve erro material na digitação do mandado de id.XXXXX. Dessa forma, não haverá tempo hábil para a devida citação da parte ré.'
+    'Certifico que houve erro material na digitação do mandado de id.XXXXX. Dessa forma, não haverá tempo hábil para a devida citação da parte ré.',
+    'Certifico que se trata de ação de execução de título extrajudicial. Nesta data, faço os autos conclusos ao MM. Juiz Titular.'
   ];
   assert.deepEqual(Array.from(models.filter(x=>x.verified),model=>model.text),expected);
 });
@@ -118,4 +119,12 @@ test('Revisão antes da cópia, sem transmissão e com persistência somente de 
   assert.ok(js.includes('index\\s*$'),'Aviso para index incompleto');
   assert.ok(js.includes("fireChange('favorites')"));
   assert.ok(js.includes("fireChange('recent')"));
+});
+
+test('Execução de título extrajudicial: redação fornecida e Gabinete 7', () => {
+  const model = models.find(x=>x.id==='conclusao-titulo-extrajudicial');
+  assert.ok(model.verified);
+  assert.equal(model.group,'Encaminhamentos');
+  assert.equal(model.text,'Certifico que se trata de ação de execução de título extrajudicial. Nesta data, faço os autos conclusos ao MM. Juiz Titular.');
+  assert.ok(model.note.includes('Gabinete 7'));
 });
