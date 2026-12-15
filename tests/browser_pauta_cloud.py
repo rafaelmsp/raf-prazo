@@ -94,6 +94,28 @@ try:
   expect(c.locator('#body')).to_contain_text('Pendência de regularização')
   c.reload()
   expect(c.locator('#body')).to_contain_text('TESTE-001')
+  # Incremental PDF update through the real import handler; simulated parser, no real cases.
+  a.evaluate("""()=>{rows=[{v:['01/01/2026 10:00','0000001-00.2026.8.19.0021','Órgão','','','','Sala 1','designada'],s:1,n:'Conferência preservada',page:1},{v:['01/01/2026 11:00','0000002-00.2026.8.19.0021','Órgão','','','','Sala 1','designada'],s:3,n:'Retirado de pauta — Execução de título',page:1},{v:['01/01/2026 12:00','0000003-00.2026.8.19.0021','Órgão','','','','Sala 1','designada'],s:1,n:'OK',page:1}];rooms();render()}""")
+  expect(a.locator('#cloudBadge')).to_have_text('Online')
+  a.evaluate("""()=>{parse=async()=>[{v:['01/01/2026 10:00','0000001-00.2026.8.19.0021','Órgão','','','','Sala 1','cancelada'],s:0,n:'',page:1},{v:['01/01/2026 14:00','0000002-00.2026.8.19.0021','Órgão','','','','Sala 1','designada'],s:0,n:'',page:1},{v:['01/01/2026 15:00','0000004-00.2026.8.19.0021','Órgão','','','','Sala 1','designada'],s:0,n:'',page:1}]}""")
+  a.locator('#pdf').set_input_files({'name':'fixture-update.pdf','mimeType':'application/pdf','buffer':fixture_pdf})
+  expect(a.locator('#pjeApplyUpdate')).to_be_enabled()
+  a.locator('#pjeApplyUpdate').click()
+  expect(a.locator('#cloudBadge')).to_have_text('Online')
+  expect(a.locator('td[data-pje-flag="cancelled"]')).to_have_count(1)
+  expect(a.locator('td[data-pje-flag="missing"]')).to_have_count(1)
+  expect(a.locator('td[data-pje-flag="new"]')).to_have_count(1)
+  updated={r['v'][1]:r for r in state['payload']['rows']}
+  assert len(updated)==4
+  assert updated['0000001-00.2026.8.19.0021']['s']==1 and updated['0000001-00.2026.8.19.0021']['n']=='Conferência preservada'
+  assert updated['0000002-00.2026.8.19.0021']['s']==3 and updated['0000002-00.2026.8.19.0021']['v'][0].endswith('14:00')
+  assert updated['0000004-00.2026.8.19.0021']['s']==0
+  c.locator('#cloudSync').click()
+  expect(c.locator('td[data-pje-flag="cancelled"]')).to_have_count(1)
+  expect(c.locator('td[data-pje-flag="new"]')).to_have_count(1)
+  a.locator('#pdf').set_input_files({'name':'fixture-update.pdf','mimeType':'application/pdf','buffer':fixture_pdf})
+  expect(a.locator('#pjeApplyUpdate')).to_be_disabled()
+  a.locator('#proDialog button').first.click()
   a.locator('#clearAll').click()
   expect(a.locator('#cloudBadge')).to_have_text('Nuvem vazia')
   assert state['payload'] is None and state['pdf_base64'] is None and state['generation'] is None

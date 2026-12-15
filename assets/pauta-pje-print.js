@@ -43,7 +43,7 @@ function open(){
  const observer=new ResizeObserver(()=>applyZoom());observer.observe(frame);
  d.addEventListener('close',()=>{observer.disconnect();d.classList.remove('pje-max','pje-viewer');d.style.cssText='';},{once:true});
 
- const selectRows=()=>rows.filter(r=>(!room.value||String(r.v[6]||'Sem sala')===room.value)&&(status.value==='all'||(status.value==='confirmed'?r.s===1:![3,4].includes(r.s)))).slice().sort((a,b)=>key(a).localeCompare(key(b)));
+ const selectRows=()=>rows.filter(r=>(!room.value||String(r.v[6]||'Sem sala')===room.value)&&(status.value==='all'||(!pjeCancelled(r.v[7])&&(status.value==='confirmed'?r.s===1:![3,4].includes(r.s))))).slice().sort((a,b)=>key(a).localeCompare(key(b)));
  function build(list,group){
  const dates=[...new Set(list.map(r=>String(r.v[0]||'').split(' ')[0]))].sort((a,b)=>key({v:[a+' 00:00']}).localeCompare(key({v:[b+' 00:00']})));
  const groups=group?[...new Set(list.map(r=>String(r.v[6]||'Sem sala')))].sort((a,b)=>a.localeCompare(b,'pt-BR',{numeric:true})).map(n=>[n,list.filter(r=>String(r.v[6]||'Sem sala')===n)]):[[room.value,list]];
