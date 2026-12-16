@@ -76,6 +76,8 @@ try:
   a.locator('#clearAll').click()
   expect(a.locator('#body tr')).to_have_count(0)
   assert len(db)==1
+  # Fix Brasília clock outside reminder windows for deterministic history tests.
+  c.clock.set_fixed_time('2026-12-16T12:00:00Z')
   c.goto(url+'agenda.html?history=1&day=2026-11-30')
   expect(c.locator('#histResults')).to_contain_text('Audiência: 01/12/2026')
   c.locator('#histDate').fill('2026-12-01')

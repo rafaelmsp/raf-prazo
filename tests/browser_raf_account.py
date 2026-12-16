@@ -100,6 +100,8 @@ try:
   page.reload()
   expect(page.locator('html')).to_have_attribute('data-raf-auth','ready')
   second=ctx.new_page()
+  # Auth/history checks must not be interrupted by real-time Agenda reminders.
+  second.clock.set_fixed_time('2026-12-16T12:00:00Z')
   second.goto(url+'agenda.html?history=1&day=2026-11-30')
   expect(second.locator('html')).to_have_attribute('data-raf-auth','ready')
   expect(second.locator('#histResults')).to_contain_text('Histórico online atualizado')
