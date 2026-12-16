@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "version": "660e5d1857ad",
-  "generated_at": "2026-12-15T13:53:47+00:00",
-  "last_checked_at": "2026-12-15T13:53:47+00:00",
+  "generated_at": "2026-12-16T06:59:04+00:00",
+  "last_checked_at": "2026-12-16T06:59:04+00:00",
   "coverage": {
     "national_years": [
       2026,
@@ -25,7 +25,7 @@
     "failed": [],
     "tjrj": "discovery_only",
     "tjrj_collector_status": "ok",
-    "tjrj_collector_at": "2026-12-15T13:53:11+00:00",
+    "tjrj_collector_at": "2026-12-16T06:58:07+00:00",
     "tjrj_sources_checked": 9,
     "tjrj_sources_success": 9,
     "tjrj_pending": 9,
@@ -1213,7 +1213,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "02/04 e 03/04 DA LEI Nº 10.633, DE 19.12.2024 Semana Santa",
             "source_url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 7,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -1245,7 +1245,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "02/04 e 03/04 DA LEI Nº 10.633, DE 19.12.2024 Semana Santa",
             "source_url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 7,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -1277,7 +1277,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "02/04 e 03/04 LEI Nº 10.633, DE 19.12.2024 Semana Santa",
             "source_url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 23,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -1309,7 +1309,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "02/04 e 03/04 LEI Nº 10.633, DE 19.12.2024 Semana Santa",
             "source_url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 23,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -1354,7 +1354,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "31/07/2026 03/08/2026 Mesquita, no dia 31 de julho de 2026 e na Comarca de Duque de Caxias, nos dias 30 e 31 de julho de 2026. Resolve suspender o expediente e os prazos processuais nos Fóruns das ATO EXECUTIVO Nº 117, DE DJERJ, ADM, n. 218, p. 2. Comarcas de Nova Iguaçu,",
             "source_url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 40,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -1369,7 +1369,7 @@
             ]
           },
           {
-            "id": "tjrj-extract-291cfd65c912df128a",
+            "id": "tjrj-extract-7a66fc2cda5480ab91",
             "date": "2026-07-31",
             "date_expression": "31/07/2026",
             "year_inferred": false,
@@ -1377,17 +1377,16 @@
             "scope_hint": {
               "kind": "unresolved",
               "comarcas_mentioned": [
-                "Duque De Caxias",
-                "Duque de Caxias"
+                "Paraty"
               ],
               "date_linked_comarcas": [
-                "Duque de Caxias"
+                "Paraty"
               ],
               "scope_evidence": [
                 {
-                  "comarca": "Duque de Caxias",
+                  "comarca": "Paraty",
                   "date": "2026-07-31",
-                  "literal_excerpt": "na Comarca de Duque de Caxias, nos dias 30 e 31 de julho de 2026",
+                  "literal_excerpt": "na Comarca de Paraty, no dia 31 de julho de 2026",
                   "relation": "explicit_comarca_date_mention",
                   "verified": false
                 }
@@ -1397,13 +1396,13 @@
               "applies_to_deadlines": false
             },
             "has_possible_exceptions": false,
-            "evidence_excerpt": "31/07/2026 03/08/2026 Mesquita, no dia 31 de julho de 2026 e na Comarca de Duque de Caxias, nos dias 30 e 31 de julho de 2026. Resolve suspender o expediente e os prazos ATO EXECUTIVO Nº 117, DE processuais nos Fóruns das DJERJ, ADM, n. 218, p. 2. Comarcas de Nova Iguaçu,",
+            "evidence_excerpt": "31/07/2026 03/08/2026 processuais na Comarca de Paraty, no dia 31 de julho de 2026. Resolve suspender o expediente e os prazos ATO EXECUTIVO Nº 119, DE DJERJ, ADM, n. 218, p. 3. processuais nos Fóruns de",
             "source_url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 41,
             "extraction_method": "pdf_table_row",
             "act_references": [
-              "ATO EXECUTIVO nº 117"
+              "ATO EXECUTIVO nº 119"
             ],
             "status": "pending_review",
             "verified": false,
@@ -1418,12 +1417,12 @@
         "status": "pending_review",
         "automatically_applies_events": false
       },
-      "excerpt": "[RAF_TJRJ_PAGE=1] SUSPENSÃO DE PRAZOS E DE EXPEDIENTE FORENSE CALENDÁRIO DE FERIADOS Data da atualização: 07.12.2026 2026 ▪ Consulta por Assunto ▪ Con",
+      "excerpt": "[RAF_TJRJ_PAGE=1] SUSPENSÃO DE PRAZOS E DE EXPEDIENTE FORENSE CALENDÁRIO DE FERIADOS Data da atualização: 15.12.2026 2026 ▪ Consulta por Assunto ▪ Con",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2026-12-07T16:35:11+00:00",
-      "last_seen_at": "2026-12-15T13:53:11+00:00",
-      "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+      "content_changed_at": "2026-12-16T06:58:07+00:00",
+      "last_seen_at": "2026-12-16T06:58:07+00:00",
+      "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -1466,7 +1465,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "Neste ano, a comemoração do Dia do Servidor Público foi transferida para 30 de outubro, sexta-feira, quando haverá ponto facultativo, com suspensão das atividades e dos prazos processuais.",
             "source_url": "https://portaltj.tjrj.jus.br/web/portal-conhecimento/noticias/noticia/-/visualizar-conteudo/5736540/406979295",
-            "source_hash_sha256": "ffbe2146385d1b0c11cadb76672470ff3bb3c3dbc9f63de2a3e4becd23eebea4",
+            "source_hash_sha256": "ec67ada4eca934164fa0a0582a98c0333fa22b1e838e2eaffff76f22b60b1b37",
             "status": "pending_review",
             "verified": false,
             "applies_to_deadlines": false,
@@ -1483,9 +1482,9 @@
       "excerpt": "úblico foi transferida para 30 de outubro, sexta-feira, quando haverá ponto facultativo, com suspensão das atividades e dos prazos processuais. A mudança, prevista no Aviso nº 290/2026 , ocorre em razão do Decreto nº 50.525, de 13 de outubro de 2026 . MCR Voltar Oculto Tribunal de Justiça do Estado do Rio de Janeiro Secretaria-Geral de Gestão do Conhecimento | SGCON Dom Manuel, nº 29 | Centro | CEP 20010",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2026-12-15T13:53:11+00:00",
-      "last_seen_at": "2026-12-15T13:53:11+00:00",
-      "source_hash_sha256": "ffbe2146385d1b0c11cadb76672470ff3bb3c3dbc9f63de2a3e4becd23eebea4",
+      "content_changed_at": "2026-12-16T06:58:07+00:00",
+      "last_seen_at": "2026-12-16T06:58:07+00:00",
+      "source_hash_sha256": "ec67ada4eca934164fa0a0582a98c0333fa22b1e838e2eaffff76f22b60b1b37",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -1638,7 +1637,7 @@
       "stale": false,
       "first_seen_at": "2026-10-17T08:11:27+00:00",
       "content_changed_at": "2026-12-07T16:35:11+00:00",
-      "last_seen_at": "2026-12-15T13:53:11+00:00",
+      "last_seen_at": "2026-12-16T06:58:07+00:00",
       "source_hash_sha256": "9add142af0379aecacf25def5e4aab50d30255c7ba481a0b72956464514a3763",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
@@ -1670,9 +1669,9 @@
       "excerpt": "Feriados locais e suspensão de prazos - Portal do Conhecimento - Tribunal de Justiça do Estado do Rio de Janeiro Pular para o Conteúdo principal skip-to-content Autofit Section Close button Busca no site Icone de Login Intranet Webmail Abrir menu mobile Autofit Section Topo Conteudo do titulo Consulta Processual Busca Avançada Num.",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2026-12-15T13:53:11+00:00",
-      "last_seen_at": "2026-12-15T13:53:11+00:00",
-      "source_hash_sha256": "f91debaaa6d4a2d30995cf8f1c412f768e18b407c51eb47bd030b8c7e9be2552",
+      "content_changed_at": "2026-12-16T06:58:07+00:00",
+      "last_seen_at": "2026-12-16T06:58:07+00:00",
+      "source_hash_sha256": "9bc212945d51c4ab3a3347be31aed3ba1adbab510fc064708e227b9921e65ffc",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -1703,9 +1702,9 @@
       "excerpt": "Feriados locais e suspensão de prazos - Portal do Conhecimento - Tribunal de Justiça do Estado do Rio de Janeiro Pular para o Conteúdo principal skip-to-content Autofit Section Close button Busca no site Icone de Login Intranet Webmail Abrir menu mobile Autofit Section Topo Conteudo do titulo Consulta Processual Busca Avançada Num.",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2026-12-15T13:53:11+00:00",
-      "last_seen_at": "2026-12-15T13:53:11+00:00",
-      "source_hash_sha256": "5194376d36ecec2eeba06d11208e6825514cf624414cb51238501d4f078b978d",
+      "content_changed_at": "2026-12-16T06:58:07+00:00",
+      "last_seen_at": "2026-12-16T06:58:07+00:00",
+      "source_hash_sha256": "005008186a5d8b449bbeb0c1123cf334cfdfc6c3931215a21a3bbc22dda70311",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -1748,7 +1747,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "Neste ano, a comemoração do Dia do Servidor Público foi transferida para 30 de outubro, sexta-feira, quando haverá ponto facultativo, com suspensão das atividades e dos prazos processuais.",
             "source_url": "https://www.tjrj.jus.br/web/portal-conhecimento/noticias/noticia/-/visualizar-conteudo/5736540/406979295",
-            "source_hash_sha256": "5ec0fa78129fe4d60fc4a1cdd1b81314b278caed15ac8bc2e9fe46ca5d299cc5",
+            "source_hash_sha256": "8a92e100aeb453810622636ac237e5ba380d1918d321b2379899a91bb23776eb",
             "status": "pending_review",
             "verified": false,
             "applies_to_deadlines": false,
@@ -1765,9 +1764,9 @@
       "excerpt": "úblico foi transferida para 30 de outubro, sexta-feira, quando haverá ponto facultativo, com suspensão das atividades e dos prazos processuais. A mudança, prevista no Aviso nº 290/2026 , ocorre em razão do Decreto nº 50.525, de 13 de outubro de 2026 . MCR Voltar Oculto Tribunal de Justiça do Estado do Rio de Janeiro Secretaria-Geral de Gestão do Conhecimento | SGCON Dom Manuel, nº 29 | Centro | CEP 20010",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2026-12-15T13:53:11+00:00",
-      "last_seen_at": "2026-12-15T13:53:11+00:00",
-      "source_hash_sha256": "5ec0fa78129fe4d60fc4a1cdd1b81314b278caed15ac8bc2e9fe46ca5d299cc5",
+      "content_changed_at": "2026-12-16T06:58:07+00:00",
+      "last_seen_at": "2026-12-16T06:58:07+00:00",
+      "source_hash_sha256": "8a92e100aeb453810622636ac237e5ba380d1918d321b2379899a91bb23776eb",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -1856,7 +1855,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "02/04 e 03/04 DA LEI Nº 10.633, DE 19.12.2024 Semana Santa",
             "source_url": "https://portaltj.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 7,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -1888,7 +1887,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "02/04 e 03/04 DA LEI Nº 10.633, DE 19.12.2024 Semana Santa",
             "source_url": "https://portaltj.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 7,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -1920,7 +1919,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "02/04 e 03/04 LEI Nº 10.633, DE 19.12.2024 Semana Santa",
             "source_url": "https://portaltj.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 23,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -1952,7 +1951,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "02/04 e 03/04 LEI Nº 10.633, DE 19.12.2024 Semana Santa",
             "source_url": "https://portaltj.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 23,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -1997,7 +1996,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "31/07/2026 03/08/2026 Mesquita, no dia 31 de julho de 2026 e na Comarca de Duque de Caxias, nos dias 30 e 31 de julho de 2026. Resolve suspender o expediente e os prazos processuais nos Fóruns das ATO EXECUTIVO Nº 117, DE DJERJ, ADM, n. 218, p. 2. Comarcas de Nova Iguaçu,",
             "source_url": "https://portaltj.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 40,
             "extraction_method": "pdf_table_row",
             "act_references": [
@@ -2012,7 +2011,7 @@
             ]
           },
           {
-            "id": "tjrj-extract-9a6028bcfbb3f3145b",
+            "id": "tjrj-extract-0e129f147044c733c4",
             "date": "2026-07-31",
             "date_expression": "31/07/2026",
             "year_inferred": false,
@@ -2020,17 +2019,16 @@
             "scope_hint": {
               "kind": "unresolved",
               "comarcas_mentioned": [
-                "Duque De Caxias",
-                "Duque de Caxias"
+                "Paraty"
               ],
               "date_linked_comarcas": [
-                "Duque de Caxias"
+                "Paraty"
               ],
               "scope_evidence": [
                 {
-                  "comarca": "Duque de Caxias",
+                  "comarca": "Paraty",
                   "date": "2026-07-31",
-                  "literal_excerpt": "na Comarca de Duque de Caxias, nos dias 30 e 31 de julho de 2026",
+                  "literal_excerpt": "na Comarca de Paraty, no dia 31 de julho de 2026",
                   "relation": "explicit_comarca_date_mention",
                   "verified": false
                 }
@@ -2040,13 +2038,13 @@
               "applies_to_deadlines": false
             },
             "has_possible_exceptions": false,
-            "evidence_excerpt": "31/07/2026 03/08/2026 Mesquita, no dia 31 de julho de 2026 e na Comarca de Duque de Caxias, nos dias 30 e 31 de julho de 2026. Resolve suspender o expediente e os prazos ATO EXECUTIVO Nº 117, DE processuais nos Fóruns das DJERJ, ADM, n. 218, p. 2. Comarcas de Nova Iguaçu,",
+            "evidence_excerpt": "31/07/2026 03/08/2026 processuais na Comarca de Paraty, no dia 31 de julho de 2026. Resolve suspender o expediente e os prazos ATO EXECUTIVO Nº 119, DE DJERJ, ADM, n. 218, p. 3. processuais nos Fóruns de",
             "source_url": "https://portaltj.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
-            "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+            "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
             "document_page": 41,
             "extraction_method": "pdf_table_row",
             "act_references": [
-              "ATO EXECUTIVO nº 117"
+              "ATO EXECUTIVO nº 119"
             ],
             "status": "pending_review",
             "verified": false,
@@ -2061,12 +2059,12 @@
         "status": "pending_review",
         "automatically_applies_events": false
       },
-      "excerpt": "[RAF_TJRJ_PAGE=1] SUSPENSÃO DE PRAZOS E DE EXPEDIENTE FORENSE CALENDÁRIO DE FERIADOS Data da atualização: 07.12.2026 2026 ▪ Consulta por Assunto ▪ Con",
+      "excerpt": "[RAF_TJRJ_PAGE=1] SUSPENSÃO DE PRAZOS E DE EXPEDIENTE FORENSE CALENDÁRIO DE FERIADOS Data da atualização: 15.12.2026 2026 ▪ Consulta por Assunto ▪ Con",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2026-12-07T16:35:11+00:00",
-      "last_seen_at": "2026-12-15T13:53:11+00:00",
-      "source_hash_sha256": "251198f5f281cb6669c9393f025c22f3888ef162bbe05c55fed3d48d7b574738",
+      "content_changed_at": "2026-12-16T06:58:07+00:00",
+      "last_seen_at": "2026-12-16T06:58:07+00:00",
+      "source_hash_sha256": "501eee861232c3d994fc34bcf8dc138ed70572495d99bf685cbe21d49b49af07",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -2099,9 +2097,9 @@
       "excerpt": "Feriados Locais e Suspensão de Prazos - Portal do Conhecimento - Tribunal de Justiça do Estado do Rio de Janeiro Pular para o Conteúdo principal skip-to-content Autofit Section Close button Busca no site Icone de Login Intranet Webmail Abrir menu mobile Autofit Section Topo Conteudo do titulo Consulta Processual Busca Avançada Num.",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2026-12-15T13:53:11+00:00",
-      "last_seen_at": "2026-12-15T13:53:11+00:00",
-      "source_hash_sha256": "7db0283b0fe78f282312ee2acb8410778b35a3ce87701436718546016513224a",
+      "content_changed_at": "2026-12-16T06:58:07+00:00",
+      "last_seen_at": "2026-12-16T06:58:07+00:00",
+      "source_hash_sha256": "582b61b5c60120bd0099acc1da3c7aa7c6b3e2e12b4d9e2b652a03df3b0e1238",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -2134,9 +2132,9 @@
       "excerpt": "Feriados Locais e Suspensão de Prazos - Portal do Conhecimento - Tribunal de Justiça do Estado do Rio de Janeiro Pular para o Conteúdo principal skip-to-content Autofit Section Close button Busca no site Icone de Login Intranet Webmail Abrir menu mobile Autofit Section Topo Conteudo do titulo Consulta Processual Busca Avançada Num.",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2026-12-15T13:53:11+00:00",
-      "last_seen_at": "2026-12-15T13:53:11+00:00",
-      "source_hash_sha256": "757399310a40f057bc834c8256d04ec5fe74b5dd5101995291e16c6fdb7dec25",
+      "content_changed_at": "2026-12-16T06:58:07+00:00",
+      "last_seen_at": "2026-12-16T06:58:07+00:00",
+      "source_hash_sha256": "63b30af769f67aa724ba1f9ce9787096bb82715f21c9532465404e06864ee48d",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     }
   ],
@@ -2463,7 +2461,7 @@
       "url": "https://brasilapi.com.br/docs",
       "kind": "community",
       "status": "ok",
-      "checked_at": "2026-12-15",
+      "checked_at": "2026-12-16",
       "note": "Nove feriados nacionais fixos por lei e, em 2026, Paixão de Cristo do calendário federal MGI 11.460/2025. Outras datas da API ficam pendentes."
     },
     {
@@ -2472,7 +2470,7 @@
       "url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
       "kind": "official",
       "status": "ok",
-      "checked_at": "2026-12-15T13:53:11+00:00",
+      "checked_at": "2026-12-16T06:58:07+00:00",
       "note": "Coleta automatizada apenas para descoberta; nenhum ato do tribunal e aplicado sem revisao juridica."
     },
     {
