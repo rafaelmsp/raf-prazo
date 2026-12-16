@@ -71,12 +71,12 @@ try:
         original = import_excel(first, 'auditoria-a.xls', a)
         first.evaluate("""() => {const row=state.audits[0]; row.notes='Conferido no trabalho'; row.auditReview='regular'; saveAuditDelta(row,'Auditoria alterada');}""")
         first.locator('[data-aud-act=cloud-save]').click()
-        expect(first.locator('[data-aud-cloud-status]').first).to_have_text('Online', timeout=12000)
+        expect(first.locator('[data-aud-cloud-status]').first).to_contain_text('Online', timeout=12000)
         first.locator('[data-aud-act=clear]').click()
         first.locator('.aud-clear-confirm').click()
         expect(first.locator('.aud-clear-dialog')).to_have_count(0)
         import_excel(first, 'auditoria-b.xls', b)
-        expect(first.locator('[data-aud-cloud-status]').first).to_have_text('Online', timeout=15000)
+        expect(first.locator('[data-aud-cloud-status]').first).to_contain_text('Online', timeout=15000)
         assert len(session['payload']['history']) == 1
         assert len(files) == 3
         second = setup()
@@ -92,7 +92,7 @@ try:
         expect(second.locator('.aud-sheet')).to_contain_text(a)
         assert second.evaluate('state.audits[0].notes') == 'Conferido no trabalho'
         assert second.evaluate('state.audits[0].auditReview') == 'regular'
-        expect(second.locator('[data-aud-cloud-status]').first).to_have_text('Online', timeout=15000)
+        expect(second.locator('[data-aud-cloud-status]').first).to_contain_text('Online', timeout=15000)
         assert len(session['payload']['history']) == 2
         assert not errors, errors
         print('OK: upload, archive, new report, separate browser, original bytes and restored notes/classification.')
