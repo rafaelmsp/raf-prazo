@@ -86,6 +86,22 @@ try:
   c.locator('#histType').select_option('work')
   c.locator('#histSearch').click()
   expect(c.locator('#histResults')).to_contain_text('Audiência: 01/12/2026')
+  c.locator('[data-hist-view]').click()
+  expect(c.locator('#raf-history-archive')).to_contain_text('FICTICIO-001')
+  local_before=c.evaluate("JSON.stringify({...localStorage})")
+  db_before=json.dumps(db[('2026-11-30','2026-12-01')],sort_keys=True)
+  c.locator('#openArchiveInPauta').click()
+  expect(c).to_have_url(re.compile(r'pauta-arquivo\.html\?'))
+  expect(c.locator('#archiveHost')).to_contain_text('FICTICIO-001')
+  expect(c.locator('#archiveHost')).to_contain_text('FICTICIO-002')
+  expect(c.locator('#archiveHost')).not_to_contain_text('FICTICIO-003')
+  expect(c.locator('#archiveHost')).to_contain_text('01/12/2026')
+  c.locator('#archiveHost input[type=search]').fill('FICTICIO-002')
+  expect(c.locator('#archiveHost tbody tr')).to_have_count(1)
+  assert c.evaluate("JSON.stringify({...localStorage})")==local_before
+  assert json.dumps(db[('2026-11-30','2026-12-01')],sort_keys=True)==db_before
+  c.locator('#backHistory').click()
+  expect(c.locator('#histResults')).to_contain_text('Audiência: 01/12/2026')
   c.locator('[data-hist-delete]').click()
   expect(c.locator('#histResults')).to_contain_text('Nenhuma conferência registrada')
   assert not db
