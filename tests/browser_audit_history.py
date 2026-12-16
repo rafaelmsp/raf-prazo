@@ -52,6 +52,9 @@ try:
         browser = p.chromium.launch(executable_path=os.environ.get('RAF_TEST_CHROMIUM'), args=['--no-sandbox'])
         def setup():
             pg = browser.new_page(accept_downloads=True, viewport={'width':1440,'height':900})
+            # Regressão de histórico não deve depender dos lembretes do expediente.
+            # 09h de Brasília, antes de qualquer alarme; timers continuam funcionando.
+            pg.clock.set_fixed_time('2026-12-16T12:00:00Z')
             pg.add_init_script(f"""sessionStorage.setItem('raf-account-session-v1',JSON.stringify({{access_token:'fixture-token',refresh_token:'fixture-refresh',expires_at:4102444800,user_id:'{user}',remember:false}}))""")
             
             for table in ('raf_suite_members_v1', 'raf_auditoria_sessao_v1', 'raf_auditoria_arquivo_v1'):
