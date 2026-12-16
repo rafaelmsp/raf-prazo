@@ -44,9 +44,10 @@ assert len(base64.b64decode(seed['cipher']))==1867
 assert 'password' not in seed and 'people' not in seed
 print('22 explanatory records and encrypted historical envelope validated.')
 
-assert 'remember-label' in html and 'indexedDB.open(rememberDB,1)' in js
-assert 'generateKey({name:' in js and 'deviceClear()' in js
-print('Opt-in device access and manual lock configured.')
+assert 'raf-account.js?v=4' in html and "getPrivateBase('serventia')" in js
+assert 'unlockSeed' not in html and 'base-protegida.js' not in html
+assert 'deviceClear()' in js and 'restoreAccess' not in js
+print('Central account access only; prior device cache is retired.')
 
 # Generic asset recovery and legal catalogue consistency.
 extra=json.loads((root/'assets/recuperadas/manifesto.json').read_text())['files']
@@ -72,3 +73,4 @@ assert sprite[:8]==bytes.fromhex('89504e470d0a1a0a')
 import struct
 assert struct.unpack('>II',sprite[16:24])==(32,224)
 assert 'premiumRoadmap()' in js and 'premiumShortcuts()' in js
+

@@ -24,3 +24,7 @@ Recomposição dinâmica do mosaico original: cabeçalho, cinco atalhos, cartõe
 
 ## Navegação mobile (v72)
 Até 800 px, menu retrátil com indicação da tela atual, sete opções, alvos táteis de pelo menos 44 px e fechamento após navegação, toque externo, Escape ou mudança de largura. A navegação desktop continua em linha; mapa, fluxo e base protegida não foram modificados.
+
+
+## Acesso único RAF Suite (atual)
+A base histórica é lida automaticamente por conta RAF autorizada via RLS no Supabase, sem chave adicional. O envelope cifrado antigo permanece apenas como arquivo histórico e não é carregado. A edição individual na sessão e importação/backup local permanecem disponíveis; senha do backup não constitui autenticação do módulo.

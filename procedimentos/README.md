@@ -7,3 +7,7 @@ Arquivo `assets/base-v6.enc`: AES-256-GCM, chave aleatória de 256 bits entregue
 
 ## UX Premium V3
 Navegação compacta, cartões de áreas, pesquisa Ctrl+K, trilha de decisão, progresso limitado ao caminho, modo claro/escuro, menu mobile, lista recolhível, ícones por tema e galeria com 47 artes. Mantém engine/access e ciphertext V6 sem alteração. As 47 artes originais WebP estão incluídas em `procedimentos/assets/premium/` e são carregadas automaticamente em todos os dispositivos; o manifesto confere os hashes SHA-256. O importador ZIP é apenas uma alternativa local, não envia arquivos e guarda somente artes públicas em IndexedDB. Os ícones de reserva permitem a interface continuar utilizável caso o pacote publicado falhe. Nenhuma imagem ou progresso implica homologação institucional.
+
+
+## Acesso único RAF Suite (atual)
+A base V6 é aberta automaticamente por conta RAF autorizada via RLS no Supabase. Nenhum desbloqueio por chave privada é necessário; o ciphertext histórico não é utilizado pela interface atual. Importar JSON local é opcional após autenticação e não modifica a versão compartilhada.

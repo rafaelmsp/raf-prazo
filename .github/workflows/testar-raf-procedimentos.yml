@@ -15,10 +15,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check procedimentos/app.js && node --test procedimentos/test_engine.cjs
+      - run: node --check procedimentos/app.js && node --test procedimentos/test_engine.cjs tests/test_private_base_account.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install 'playwright>=1.54,<2'
       - run: python -m playwright install --with-deps chromium
       - run: python procedimentos/test_browser.py
+

@@ -16,18 +16,15 @@ window.addEventListener('storage',e=>{if(e.key===lockSlot)signalLogout()});
 async function authorization(){const s=await session();if(!s)throw Error('Entre na conta RAF para acessar a nuvem.');return {token:s.access_token,version:version()}}
 function assertSession(v){if(v!==version()||!hasSession())throw Error('Sessão RAF encerrada.');}
 function moduleName(n){if(!['serventia','procedimentos'].includes(n))throw Error('Módulo inválido.');return n}
-async function getKey(n){const s=await session();if(!s)throw Error('Entre com a conta RAF.');const q=new URLSearchParams({select:'unlock_key',module:'eq.'+moduleName(n),user_id:'eq.'+s.user_id,limit:'1'});const a=await request('/rest/v1/raf_acesso_bases_v1?'+q,{token:s.access_token});if(!Array.isArray(a))throw Error('Resposta inválida.');return typeof a[0]?.unlock_key==='string'?a[0].unlock_key:null}
-async function putKey(n,key){const s=await session();if(!s)throw Error('Entre com a conta RAF.');if(typeof key!=='string'||key.length<12||key.length>512)throw Error('Chave anterior inválida.');await request('/rest/v1/raf_acesso_bases_v1?on_conflict=user_id,module',{method:'POST',token:s.access_token,prefer:'resolution=merge-duplicates,return=representation',body:{user_id:s.user_id,module:moduleName(n),unlock_key:key,updated_at:new Date().toISOString()}})}
-function mount(host,adapter){const $=id=>document.getElementById(id);let busy=false,opened=false,seq=0;const node=(tag,txt)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;return n},label=(txt,input)=>{const l=node('label',txt);l.append(input);return l},input=(type,ph,ac)=>{const n=node('input');n.type=type;n.placeholder=ph;n.autocomplete=ac;return n};const title=node('h3','Acesso RAF · conta única'),intro=node('p','Entre uma vez para consultar suas bases em outros módulos. A chave anterior é solicitada somente para vincular uma base pela primeira vez.');const form=node('form'),email=input('email','E-mail da conta RAF','username'),pass=input('password','Senha da conta','current-password'),remember=input('checkbox','','off'),enter=node('button','Entrar'),signout=node('button','Sair da conta RAF'),migrate=input('password','Chave anterior (uma única vez)','off'),bind=node('button','Vincular base'),status=node('p');email.required=pass.required=true;email.value=read(localStorage,emailSlot)||'';remember.checked=false;enter.type='submit';signout.type=bind.type='button';status.setAttribute('role','status');const migration=node('div');migration.hidden=true;migration.append(label('Chave anterior',migrate),bind);form.append(label('E-mail',email),label('Senha',pass),label('Salvar acesso neste dispositivo de confiança',remember),enter);host.append(title,intro,form,signout,migration,status);signout.hidden=true;function ui(v){busy=v;for(const n of [enter,signout,bind,email,pass,remember,migrate])n.disabled=v}
-async function connect(){const id=++seq;const key=await getKey(adapter.module);if(id!==seq)return;form.hidden=true;signout.hidden=false;if(!key){migration.hidden=false;status.textContent='Conta aberta. Vincule a base existente uma única vez.';return}await adapter.open(key);if(id!==seq)return;opened=true;migration.hidden=true;status.textContent='Base aberta pela conta RAF.'}
-form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;ui(true);try{await login(email.value.trim(),pass.value,remember.checked);await connect()}catch(e){status.textContent=e.message}finally{pass.value='';ui(false)}});
-bind.onclick=async()=>{if(busy)return;ui(true);const key=migrate.value.trim();migrate.value='';try{await adapter.open(key);await putKey(adapter.module,key);opened=true;migration.hidden=true;status.textContent='Base vinculada à conta. Não será necessário digitar a chave novamente.'}catch(e){status.textContent='Não foi possível vincular a base. Confira a chave e a conexão.'}finally{ui(false)}};
-async function reset(){++seq;opened=false;form.hidden=false;signout.hidden=true;migration.hidden=true;pass.value=migrate.value='';await adapter.reset();status.textContent='Acesso encerrado.'}
-signout.onclick=async()=>{if(busy)return;ui(true);try{await logout()}finally{ui(false)}};
-window.addEventListener('raf-account-logout',()=>{if(opened||form.hidden)void reset()});
-window.addEventListener('storage',e=>{if(e.key===slot&&e.newValue){try{const latest=JSON.parse(e.newValue);if(tokenShape(latest)&&memory?.remember&&latest.user_id===memory.user_id)memory=latest}catch{}}});
-void(async()=>{if(!load())return;ui(true);try{if(await session())await connect()}catch(e){status.textContent='Não foi possível restaurar a conta. Entre novamente.';form.hidden=false;signout.hidden=false}finally{ui(false)}})();
-return {reset}}
+async function getPrivateBase(n){
+ const module=moduleName(n),a=await authorization();
+ const expected=module==='procedimentos'?6:1;
+ const q=new URLSearchParams({select:'module,revision,payload',module:'eq.'+module,limit:'1'});
+ const rows=await request('/rest/v1/raf_bases_privadas_v1?'+q,{token:a.token});
+ assertSession(a.version);
+ if(!Array.isArray(rows)||rows.length!==1||rows[0].module!==module||rows[0].revision!==expected||!rows[0].payload||typeof rows[0].payload!=='object'||Array.isArray(rows[0].payload))throw Error('Base privada indisponível ou acesso não autorizado.');
+ return rows[0].payload;
+}
 function mountCloud(host,adapter={}){
 const n=(tag,t)=>{const x=document.createElement(tag);if(t)x.textContent=t;return x},label=(t,x)=>{const l=n('label',t);l.append(x);return l},input=(t,id,ac)=>{const x=n('input');x.type=t;x.id=id;x.autocomplete=ac;return x};
 const details=n('details'),summary=n('summary','Conta RAF · acesso à nuvem'),form=n('form'),email=input('email','rafCloudEmail','username'),pass=input('password','rafCloudPassword','current-password'),remember=input('checkbox','rafCloudRemember','off'),go=n('button','Entrar'),out=n('button','Sair da conta RAF'),status=n('p');
@@ -43,5 +40,6 @@ window.addEventListener('raf-account-logout',()=>{pass.value='';show(null);adapt
 void(async()=>{busy(true);try{await connect()}catch(e){show(null);status.textContent=e.message}finally{busy(false)}})();
 }
 async function verifyMember(){const s=await session();if(!s)return false;const v=version(),q=new URLSearchParams({select:'user_id',user_id:'eq.'+s.user_id,limit:'1'});const a=await request('/rest/v1/raf_suite_members_v1?'+q,{token:s.access_token});assertSession(v);return Array.isArray(a)&&a.length===1&&a[0].user_id===s.user_id}
-window.RAFAccount=Object.freeze({login,session,logout,getKey,putKey,mount,mountCloud,authorization,assertSession,hasSession,version,verifyMember});
+window.RAFAccount=Object.freeze({login,session,logout,getPrivateBase,mountCloud,authorization,assertSession,hasSession,version,verifyMember});
 })();
+
