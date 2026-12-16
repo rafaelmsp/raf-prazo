@@ -9,3 +9,12 @@
 @media print{#smartPanel,#smartToggle{display:none!important}.pauta-premium main>.smart-workspace{display:block;max-height:none}.pauta-premium .smart-workspace>.sheet{overflow:visible}}
 
 .raf-gabinet-flag{display:block;width:fit-content;max-width:100%;margin-top:4px;padding:3px 7px;border:1px solid #dc2626;border-radius:5px;background:#fee2e2!important;color:#991b1b!important;font-size:11px;font-weight:750;line-height:1.3;white-space:normal;overflow-wrap:anywhere}.smart-gabinet-radio{min-width:0;margin:0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;display:grid;gap:6px}.smart-gabinet-radio legend{font-size:11px;padding:0 4px}.smart-gabinet-option{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer}.smart-gabinet-option input{width:16px;height:16px;flex:none;accent-color:#dc2626;margin:0}.smart-gabinet-option:has(input:disabled){opacity:.55;cursor:not-allowed}.dark .smart-gabinet-radio{border-color:#475569}@media print{.raf-gabinet-flag{display:none!important}}
+
+/* A área de trabalho não pode colapsar quando os indicadores superiores ocupam
+   a altura disponível. O painel preserva sua própria rolagem e o conteúdo
+   geral pode rolar até todos os controles, sem sobrepor rodapé/legenda. */
+@media screen and (min-width:851px){
+ .pauta-premium:not(.focus-mode) main:has(>.smart-workspace.smart-open){overflow-y:auto;overflow-x:hidden}
+ .pauta-premium:not(.focus-mode) main>.smart-workspace.smart-open{min-height:340px;flex:1 0 340px}
+ #smartPanel>.smart-head,#smartPanel>.smart-resize{flex:none}
+}
