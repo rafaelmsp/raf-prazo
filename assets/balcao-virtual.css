@@ -33,9 +33,11 @@
 .raf-bv-grip::before{content:'';width:12px;height:18px;background:radial-gradient(circle,currentColor 1.5px,transparent 1.8px) 0 0/6px 6px}
 .raf-bv-grip:hover,.raf-bv-grip:focus-visible{color:var(--accent);border-color:var(--accent);outline:2px solid var(--accentline);outline-offset:2px}
 .raf-bv-grip:disabled{opacity:.35;cursor:default}
-.raf-bv-list.is-reordering,.raf-bv-list.is-reordering .raf-bv-grip{cursor:grabbing;user-select:none}
-.raf-bv-card.is-dragging{opacity:.45;outline:2px dashed var(--accentline);outline-offset:-2px}
-.raf-bv-card.is-drop-target{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accentbg)}
+.raf-bv-list.is-reordering,.raf-bv-list.is-reordering .raf-bv-grip{cursor:grabbing;user-select:none;overflow-anchor:none}
+.raf-bv-card.is-dragging{box-shadow:none;pointer-events:none}
+.raf-bv-card.is-dragging>.raf-bv-card-body,.raf-bv-card.is-dragging>.raf-bv-card-actions{opacity:0}
+.raf-bv-card.is-drop-target{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accentbg)}
+.raf-bv-card.raf-bv-drag-ghost{position:fixed;left:0;top:0;z-index:100000;pointer-events:none;user-select:none;margin:0;box-sizing:border-box;opacity:.97;outline:1px solid var(--accent);box-shadow:0 22px 55px rgba(15,35,55,.26),0 5px 12px rgba(15,35,55,.15);will-change:transform}
 .raf-bv-favorite{display:grid;place-items:center;width:36px;height:36px;flex:0 0 auto;border:1px solid var(--line2);border-radius:9px;background:var(--paper);color:var(--muted);font-size:24px;line-height:1;padding:0;cursor:pointer}
 .raf-bv-favorite:hover,.raf-bv-favorite:focus-visible{color:#b7791f;border-color:#d5a23b;outline:2px solid #d5a23b;outline-offset:2px}
 .raf-bv-favorite[aria-pressed="true"]{color:#b7791f;background:#fff5d9;border-color:#d5a23b}

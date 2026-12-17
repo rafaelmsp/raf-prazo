@@ -153,67 +153,158 @@ function init(){
   }
  }
  function cards(){return [...$('rafBvList').querySelectorAll('.raf-bv-card')]}
+ const layoutAnimations=new Map();
+ const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const translate=(x,y)=>'translate3d('+x+'px,'+y+'px,0)';
+ let settling=null;
+ function stopLayoutAnimations(){
+  for(const animation of layoutAnimations.values())animation.cancel();
+  layoutAnimations.clear();
+ }
+ // FLIP: capture visible positions, change the grid, then animate the delta.
+ function animateLayout(change,skip,animate=true){
+  const items=cards(),before=new Map(items.map(card=>[card,card.getBoundingClientRect()]));
+  stopLayoutAnimations();
+  change();
+  if(!animate||reducedMotion())return;
+  for(const card of items){
+   if(card===skip||typeof card.animate!=='function')continue;
+   const a=before.get(card),b=card.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+   if(Math.abs(dx)<.5&&Math.abs(dy)<.5)continue;
+   const animation=card.animate([{transform:translate(dx,dy)},{transform:translate(0,0)}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'});
+   layoutAnimations.set(card,animation);
+   const clean=()=>{if(layoutAnimations.get(card)===animation)layoutAnimations.delete(card)};
+   animation.finished.then(clean,clean);
+  }
+ }
+ function saveOrder(){
+  let persisted=true;
+  try{localStorage.setItem(ORDER_KEY,JSON.stringify(order))}catch(_){persisted=false}
+  $('rafBvFeedback').textContent=persisted?'Ordem das mensagens salva.':'Ordem alterada apenas nesta sessão.';
+ }
  function moveCard(source,target){
   const items=cards(),visible=items.map(card=>card.dataset.phraseId);
   const next=reorderVisible(order,visible,source.dataset.phraseId,target.dataset.phraseId);
   if(next===order)return;
   order=next;
   const byId=new Map(items.map(card=>[card.dataset.phraseId,card]));
-  $('rafBvList').append(...order.filter(id=>byId.has(id)).map(id=>byId.get(id)));
-  let persisted=true;
-  try{localStorage.setItem(ORDER_KEY,JSON.stringify(order))}catch(_){persisted=false}
-  $('rafBvFeedback').textContent=persisted?'Ordem das mensagens salva.':'Ordem alterada apenas nesta sessão.';
+  animateLayout(()=>$('rafBvList').append(...order.filter(id=>byId.has(id)).map(id=>byId.get(id))));
+  saveOrder();
   source.querySelector('.raf-bv-grip')?.focus({preventScroll:true});
  }
+ function layoutRect(card){
+  const r=card.getBoundingClientRect();
+  if(!layoutAnimations.has(card))return r;
+  // Hit-test at the destination, not the in-flight animation position.
+  const matrix=new DOMMatrixReadOnly(getComputedStyle(card).transform);
+  return {left:r.left-matrix.e,right:r.right-matrix.e,top:r.top-matrix.f,bottom:r.bottom-matrix.f};
+ }
  function targetAt(x,y){
-  const list=$('rafBvList'),bounds=list.getBoundingClientRect();
+  const bounds=$('rafBvList').getBoundingClientRect();
   if(x<bounds.left||x>bounds.right||y<bounds.top||y>bounds.bottom)return null;
-  const hit=document.elementFromPoint(x,y)?.closest('.raf-bv-card');
-  if(hit&&list.contains(hit))return hit;
-  // Also allow releasing in the gaps of the responsive grid.
   let closest=null,distance=Infinity;
-  for(const card of cards()){
-   const r=card.getBoundingClientRect();
-   const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom);
-   const d=dx*dx+dy*dy;
+  for(const card of drag.preview){
+   const r=layoutRect(card),dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),d=dx*dx+dy*dy;
    if(d<distance){closest=card;distance=d}
   }
   return closest;
  }
+ function scrollPosition(){return main.scrollHeight>main.clientHeight+1?main.scrollTop:window.scrollY}
+ function positionGhost(current){
+  // Keep the lifted card inside the viewport horizontally, including on narrow screens.
+  const width=current.ghost.offsetWidth,maxX=Math.max(0,window.innerWidth-width);
+  const x=Math.min(maxX,Math.max(0,current.x-current.offsetX));
+  current.ghost.style.transform=translate(x,current.y-current.offsetY);
+ }
+ function beginDrag(current){
+  const rect=current.card.getBoundingClientRect();
+  current.preview=cards();current.original=[...current.preview];
+  current.offsetX=current.startX-rect.left;current.offsetY=current.startY-rect.top;
+  current.ghost=current.card.cloneNode(true);
+  current.ghost.classList.add('raf-bv-drag-ghost');
+  current.ghost.setAttribute('aria-hidden','true');current.ghost.inert=true;
+  current.ghost.removeAttribute('data-phrase-id');
+  current.ghost.style.width=rect.width+'px';current.ghost.style.height=rect.height+'px';
+  // Copy the current theme variables in case the theme is scoped to the app.
+  const computed=getComputedStyle(current.card);
+  for(const name of ['--paper','--paper2','--text','--muted','--line','--line2','--accent','--accentline','--accentbg','--ok','--okbg'])current.ghost.style.setProperty(name,computed.getPropertyValue(name));
+  document.body.append(current.ghost);positionGhost(current);
+  current.card.classList.add('is-dragging','is-drop-target');
+  $('rafBvList').classList.add('is-reordering');
+  current.active=true;current.valid=true;
+  current.frame=requestAnimationFrame(scrollDrag);
+ }
  function updateDrop(){
   if(!drag?.active)return;
+  positionGhost(drag);
   const target=targetAt(drag.x,drag.y);
-  if(target===drag.target)return;
-  drag.target?.classList.remove('is-drop-target');
-  drag.target=target;
-  if(target&&target!==drag.card)target.classList.add('is-drop-target');
+  drag.valid=!!target;
+  if(!target||target===drag.card)return;
+  const scroll=scrollPosition();
+  // Prevent oscillation when cards of different heights shift underneath a stationary pointer.
+  if(drag.lastSwap&&Math.hypot(drag.x-drag.lastSwap.x,drag.y-drag.lastSwap.y,scroll-drag.lastSwap.scroll)<8)return;
+  const from=drag.preview.indexOf(drag.card),to=drag.preview.indexOf(target);
+  if(from===to)return;
+  drag.preview.splice(from,1);drag.preview.splice(to,0,drag.card);
+  drag.lastSwap={x:drag.x,y:drag.y,scroll};
+  animateLayout(()=>drag.preview.forEach((card,i)=>{card.style.order=String(i)}),drag.card);
  }
  function scrollDrag(){
   if(!drag?.active)return;
-  const scroller=main.scrollHeight>main.clientHeight+1?main:null;
-  const rect=scroller?.getBoundingClientRect();
-  const top=Math.max(rect?.top??0,0),bottom=Math.min(rect?.bottom??window.innerHeight,window.innerHeight);
-  const edge=52;
+  const scroller=main.scrollHeight>main.clientHeight+1?main:null,rect=scroller?.getBoundingClientRect();
+  const top=Math.max(rect?.top??0,0),bottom=Math.min(rect?.bottom??window.innerHeight,window.innerHeight),edge=52;
   let delta=0;
   if(drag.y<top+edge)delta=-Math.min(18,(top+edge-drag.y)*.35);
   else if(drag.y>bottom-edge)delta=Math.min(18,(drag.y-bottom+edge)*.35);
-  if(delta){if(scroller)scroller.scrollTop+=delta;else window.scrollBy(0,delta);updateDrop()}
+  if(delta){
+   const before=scrollPosition();
+   if(scroller)scroller.scrollTop+=delta;else window.scrollBy(0,delta);
+   if(scrollPosition()!==before)updateDrop();
+  }
   drag.frame=requestAnimationFrame(scrollDrag);
  }
- function cancelDrag(){
+ function finishSettlement(){
+  if(!settling)return;
+  const current=settling;settling=null;
+  current.animation?.cancel();current.ghost.remove();
+  current.card.classList.remove('is-dragging','is-drop-target');
+ }
+ function settleGhost(current,animate){
+  if(!current.ghost)return;
+  const finish=()=>{if(settling?.ghost===current.ghost)finishSettlement()};
+  settling={ghost:current.ghost,card:current.card,animation:null};
+  if(!animate||reducedMotion()||typeof current.ghost.animate!=='function'){finish();return}
+  const r=current.card.getBoundingClientRect();
+  const animation=current.ghost.animate([{transform:current.ghost.style.transform},{transform:translate(r.left,r.top)}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+  settling.animation=animation;
+  animation.finished.then(finish,finish);
+ }
+ function finishDrag(commit=false,animate=true){
   if(!drag)return;
   const current=drag;drag=null;
   if(current.frame)cancelAnimationFrame(current.frame);
-  current.card.classList.remove('is-dragging');
-  current.target?.classList.remove('is-drop-target');
   $('rafBvList').classList.remove('is-reordering');
   if(current.handle.hasPointerCapture(current.pointerId))current.handle.releasePointerCapture(current.pointerId);
+  if(!current.active)return;
+  const shouldCommit=commit&&current.valid,from=current.original.indexOf(current.card),to=current.preview.indexOf(current.card);
+  if(shouldCommit&&from!==to){
+   const visible=current.original.map(card=>card.dataset.phraseId);
+   order=reorderVisible(order,visible,current.card.dataset.phraseId,current.original[to].dataset.phraseId);
+   // Visual order was already applied via CSS; commit the DOM only after pointer capture ends.
+   $('rafBvList').append(...current.preview);
+   current.preview.forEach(card=>card.style.removeProperty('order'));
+   saveOrder();current.handle.focus({preventScroll:true});
+  }else{
+   animateLayout(()=>current.original.forEach(card=>card.style.removeProperty('order')),current.card,animate);
+  }
+  settleGhost(current,animate);
  }
+ function cancelDrag(animate=true){finishDrag(false,animate)}
  function wireGrip(handle,card){
   handle.addEventListener('pointerdown',event=>{
    if(event.button!==0||!event.isPrimary||cards().length<2)return;
-   cancelDrag();
-   drag={handle,card,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,target:null,active:false,frame:0};
+   cancelDrag(false);finishSettlement();
+   drag={handle,card,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,active:false,frame:0};
    handle.setPointerCapture(event.pointerId);
   });
   handle.addEventListener('pointermove',event=>{
@@ -221,17 +312,14 @@ function init(){
    drag.x=event.clientX;drag.y=event.clientY;
    if(!drag.active){
     if(Math.hypot(drag.x-drag.startX,drag.y-drag.startY)<5)return;
-    drag.active=true;card.classList.add('is-dragging');$('rafBvList').classList.add('is-reordering');
-    drag.frame=requestAnimationFrame(scrollDrag);
+    beginDrag(drag);
    }
    event.preventDefault();updateDrop();
   });
   handle.addEventListener('pointerup',event=>{
    if(!drag||drag.handle!==handle||drag.pointerId!==event.pointerId)return;
    drag.x=event.clientX;drag.y=event.clientY;updateDrop();
-   const target=drag.active?drag.target:null;
-   cancelDrag();
-   if(target&&target!==card)moveCard(card,target);
+   finishDrag(true);
   });
   const cancel=event=>{if(drag?.handle===handle&&drag.pointerId===event.pointerId)cancelDrag()};
   handle.addEventListener('pointercancel',cancel);
@@ -248,7 +336,7 @@ function init(){
  window.addEventListener('blur',cancelDrag);
  window.addEventListener('keydown',event=>{if(event.key==='Escape')cancelDrag()});
  function render(){
-  cancelDrag();
+  cancelDrag(false);finishSettlement();stopLayoutAnimations();
   const query=normal(state.query.trim()),filtered=order.map(id=>phrasesById.get(id)).filter(p=>(state.category==='Todas'||(state.category==='★ Favoritos'?isFavorite(p):p[0]===state.category))&&(!query||normal(p.join(' ')).includes(query)));
   const root=$('rafBvList');root.replaceChildren();$('rafBvCount').textContent=filtered.length+' mensagens disponíveis'+(filtered.length>1?' · Arraste pelo ícone de pontos para organizar.':'');
   if(!filtered.length){root.append(create('p','raf-bv-empty',state.category==='★ Favoritos'&&!query?'Nenhuma mensagem favorita. Use a estrela nos cartões para adicionar.':'Nenhuma frase encontrada. Tente outra pesquisa.'));return}
@@ -279,7 +367,7 @@ function init(){
  const app=$('app');
  function show(on,updateUrl){
   if(on)window.dispatchEvent(new CustomEvent('raf-prazo:section',{detail:{name:'balcao'}}));
-  if(!on)cancelDrag();
+  if(!on){cancelDrag(false);finishSettlement();stopLayoutAnimations()}
   app.classList.toggle('raf-bv-active',on);section.hidden=!on;
   nav.classList.toggle('active',on);$('navCalc')?.classList.toggle('active',!on);
   if(on){render();window.scrollTo(0,0)}

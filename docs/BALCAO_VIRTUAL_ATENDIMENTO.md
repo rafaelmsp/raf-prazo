@@ -50,3 +50,5 @@ Clique na estrela vazia (☆) de qualquer mensagem para adicioná-la à aba **�
 ### Ordenação personalizada
 
 Segure a alça de seis pontos de um cartão e solte sobre o cartão de destino. Também é possível focar a alça e usar as setas do teclado. A ordem é aplicada a todas as visualizações, incluindo Favoritos, e preserva os modelos ocultos pelo filtro. A preferência guarda somente identificadores de modelos no navegador e não é sincronizada entre dispositivos.
+
+O cartão arrastado acompanha o cursor; os demais deslizam em tempo real para abrir espaço. Ao soltar, o cartão encaixa na posição final. A preferência de movimento reduzido do sistema desativa as transições, preservando o arraste funcional.

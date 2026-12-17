@@ -29,7 +29,7 @@ test('Opening rules are preserved in copyable text',()=>{
 });
 test('Pages retain main calculator and load Balcao page',()=>{
  for(const file of [html,template]){
-  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=6','assets/balcao-virtual.css?v=3'])assert.ok(file.includes(part),part);
+  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=7','assets/balcao-virtual.css?v=4'])assert.ok(file.includes(part),part);
   assert.ok(file.includes('function renderCalendar()'));
   assert.ok(file.includes('rafEmbeddedBase'));
  }
@@ -95,4 +95,10 @@ test('Custom order restores saved IDs, adds new models and preserves hidden slot
  assert.ok(js.includes("handle.addEventListener('pointerdown'"));
  assert.ok(js.includes("handle.addEventListener('pointerup'"));
  assert.ok(css.includes('.raf-bv-card.is-drop-target'));
+});
+
+
+test('Drag preview animates the grid before committing and respects reduced motion',()=>{
+ for(const part of ["card.animate([{transform:translate(dx,dy)}","current.ghost=current.card.cloneNode(true)","current.ghost.inert=true","drag.preview.forEach((card,i)=>{card.style.order=String(i)})","$('rafBvList').append(...current.preview)","finishDrag(true)","(prefers-reduced-motion: reduce)"])assert.ok(js.includes(part),part);
+ for(const part of ['.raf-bv-card.raf-bv-drag-ghost','position:fixed','pointer-events:none','.raf-bv-card.is-drop-target'])assert.ok(css.includes(part),part);
 });
