@@ -40,3 +40,8 @@ Cada cartão apresenta **assunto, título, frase completa e botão Copiar na lat
 ## Como usar
 
 Abra o Raf-Prazo, clique no menu **Balcão Virtual — Atendimento**, procure a situação desejada e use o botão **Copiar** à direita de cada mensagem. Cole no Teams e ajuste número do processo, nomes e providências efetivamente realizadas.
+
+
+### Favoritos pessoais
+
+Clique na estrela vazia (☆) de qualquer mensagem para adicioná-la à aba **★ Favoritos**. Clique na estrela preenchida (★) para removê-la. Os favoritos iniciais são preservados até que sejam alterados. Somente identificadores dos modelos estáticos são salvos no navegador, sem gravar o número do processo ou o texto copiado. As escolhas não são sincronizadas entre dispositivos.

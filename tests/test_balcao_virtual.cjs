@@ -29,7 +29,7 @@ test('Opening rules are preserved in copyable text',()=>{
 });
 test('Pages retain main calculator and load Balcao page',()=>{
  for(const file of [html,template]){
-  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=4','assets/balcao-virtual.css?v=1'])assert.ok(file.includes(part),part);
+  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=5','assets/balcao-virtual.css?v=2'])assert.ok(file.includes(part),part);
   assert.ok(file.includes('function renderCalendar()'));
   assert.ok(file.includes('rafEmbeddedBase'));
  }
@@ -48,4 +48,27 @@ test('Third-party identification guidance preserves legal representation excepti
  assert.ok(phrase);
  assert.equal(phrase[0],"Identifica\u00e7\u00e3o");
  assert.equal(phrase[2],"Prezado(a), nos termos do art. 4\u00ba da Resolu\u00e7\u00e3o CNJ n\u00ba 372/2021, o atendimento pelo Balc\u00e3o Virtual \u00e9 destinado aos advogados e \u00e0s partes.\n\nPara solicita\u00e7\u00f5es de provid\u00eancias processuais, orientamos que o atendimento seja realizado pela pr\u00f3pria parte ou por advogado devidamente constitu\u00eddo nos autos, observadas as hip\u00f3teses legais de representa\u00e7\u00e3o.\n\nAgradecemos a compreens\u00e3o.");
+});
+
+test('Favorite state preserves defaults, valid stored IDs, and removal of all defaults',()=>{
+ const mark="const create=(tag,cls,value)=>";
+ const source=js.replace(mark,"globalThis.__favorites={readFavorites,phraseId,phrases};\n"+mark);
+ let stored=null;
+ const localStorage={getItem:key=>stored};
+ const sandbox={document:{readyState:'loading',addEventListener(){}},localStorage};
+ vm.runInNewContext(source,sandbox,{timeout:1500});
+ const {readFavorites,phraseId,phrases}=sandbox.__favorites;
+ const defaults=[...phrases].filter(p=>p[4]===true).map(phraseId);
+ assert.deepEqual([...readFavorites()],defaults);
+ assert.equal(new Set(phrases.map(phraseId)).size,phrases.length,'Every phrase must have a unique favorite ID');
+ const custom=phraseId(phrases.find(p=>p[4]!==true));
+ stored=JSON.stringify([custom,'unknown-id',custom]);
+ assert.deepEqual([...readFavorites()],[custom]);
+ stored='[]';
+ assert.equal(readFavorites().size,0,'Removing all favorites must not restore defaults');
+ stored='invalid';
+ assert.deepEqual([...readFavorites()],defaults);
+ assert.ok(js.includes("star.addEventListener('click'"));
+ assert.ok(js.includes("state.category==='★ Favoritos'?isFavorite(p)"));
+ assert.ok(css.includes('.raf-bv-favorite[aria-pressed="true"]'));
 });

@@ -79,6 +79,17 @@ const phrases=[
  ["Cartas precatórias","Carta precatória sem retorno","Dr.(a), não localizei registro de retorno na consulta realizada. Vou conferir o expediente e verificar se há orientação de acompanhamento ou providência pendente.","modelo"]
 ];
 const categories=['Todas','★ Favoritos',...new Set(phrases.map(p=>p[0]))],state={category:'Todas',query:''};
+// Persist only static model identifiers, never process numbers or copied text.
+const FAVORITES_KEY='raf-prazo:balcao:favorites:v1';
+const phraseId=p=>JSON.stringify([p[0],p[1]]);
+const knownIds=new Set(phrases.map(phraseId));
+function readFavorites(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(FAVORITES_KEY));
+  if(Array.isArray(saved))return new Set(saved.filter(id=>knownIds.has(id)));
+ }catch(_){}
+ return new Set(phrases.filter(p=>p[4]===true).map(phraseId));
+}
 const create=(tag,cls,value)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e};
 function init(){
  const main=document.getElementById('mainContent'),nav=document.getElementById('navBalcaoVirtual');
@@ -87,6 +98,23 @@ function init(){
  section.innerHTML='<div class="raf-bv-hero"><div><span class="raf-bv-eyebrow">FERRAMENTAS JURÍDICAS · 2º JEC</span><h1>Balcão Virtual — Atendimento</h1><p>Frases prontas para copiar e utilizar no Teams. Organizadas por etapa do atendimento, incluindo conclusão, precatórios, RPV e cartas precatórias.</p></div><button type="button" id="rafBvReturn" class="raf-bv-return">← Calculadora</button></div><div class="raf-bv-warning"><strong>Antes de enviar:</strong> confira o número do processo, a situação dos autos e as regras vigentes do Balcão Virtual. Os modelos não confirmam providências nem enviam mensagens automaticamente.</div><div class="raf-bv-filters"><label>Buscar mensagem<input type="search" id="rafBvSearch" placeholder="Ex.: conclusão, precatório, RPV, carta precatória" autocomplete="off"></label><label>Número do processo (opcional)<input type="text" id="rafBvProcess" placeholder="0000000-00.0000.8.19.0000" autocomplete="off"></label></div><div class="raf-bv-category-tabs" id="rafBvCategories" aria-label="Filtrar por assunto"></div><div class="raf-bv-count" id="rafBvCount"></div><div class="raf-bv-list" id="rafBvList"></div><p class="raf-bv-feedback" role="status" aria-live="polite" id="rafBvFeedback"></p>';
  main.append(section);
  const $=id=>document.getElementById(id);
+ const favorites=readFavorites();
+ const isFavorite=p=>favorites.has(phraseId(p));
+ function toggleFavorite(p){
+  const id=phraseId(p);
+  const enabled=!favorites.has(id);
+  if(enabled)favorites.add(id);else favorites.delete(id);
+  let persisted=true;
+  try{localStorage.setItem(FAVORITES_KEY,JSON.stringify([...favorites]))}catch(_){persisted=false}
+  $('rafBvFeedback').textContent=(enabled?'Mensagem adicionada aos favoritos.':'Mensagem removida dos favoritos.')+(persisted?'':' Alteração válida apenas nesta sessão.');
+ }
+ function updateFavoriteButton(button,p){
+  const active=isFavorite(p);
+  button.textContent=active?'★':'☆';
+  button.setAttribute('aria-pressed',String(active));
+  button.setAttribute('aria-label',(active?'Remover dos favoritos: ':'Adicionar aos favoritos: ')+p[1]);
+  button.title=active?'Remover dos favoritos':'Adicionar aos favoritos';
+ }
  const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const interpolated=text=>text.replaceAll('[NÚMERO DO PROCESSO]',$('rafBvProcess').value.trim()||'[NÚMERO DO PROCESSO]');
  async function copy(text,btn){
@@ -108,17 +136,25 @@ function init(){
   }
  }
  function render(){
-  const query=normal(state.query.trim()),filtered=phrases.filter(p=>(state.category==='Todas'||(state.category==='★ Favoritos'?p[4]===true:p[0]===state.category))&&(!query||normal(p.join(' ')).includes(query)));
+  const query=normal(state.query.trim()),filtered=phrases.filter(p=>(state.category==='Todas'||(state.category==='★ Favoritos'?isFavorite(p):p[0]===state.category))&&(!query||normal(p.join(' ')).includes(query)));
   const root=$('rafBvList');root.replaceChildren();$('rafBvCount').textContent=filtered.length+' mensagens disponíveis';
-  if(!filtered.length){root.append(create('p','raf-bv-empty','Nenhuma frase encontrada. Tente outra pesquisa.'));return}
+  if(!filtered.length){root.append(create('p','raf-bv-empty',state.category==='★ Favoritos'&&!query?'Nenhuma mensagem favorita. Use a estrela nos cartões para adicionar.':'Nenhuma frase encontrada. Tente outra pesquisa.'));return}
   for(const p of filtered){
    const card=create('article','raf-bv-card'),info=create('div','raf-bv-card-body'),head=create('div','raf-bv-card-meta');
    head.append(create('span','raf-bv-category-tag',p[0]),create('span','raf-bv-model-tag',p[3]==='base'?'Texto-base recuperado':'Modelo complementar'));
-   if(p[4]===true)head.append(create('span','raf-bv-model-tag','★ Favorito'));
    info.append(head,create('h2','',p[1]),create('p','raf-bv-phrase',interpolated(p[2])));
    const btn=create('button','raf-bv-copy','Copiar');btn.type='button';btn.setAttribute('aria-label','Copiar frase: '+p[1]);
    btn.addEventListener('click',()=>copy(interpolated(p[2]),btn));
-   card.append(info,btn);root.append(card);
+   const actions=create('div','raf-bv-card-actions'),star=create('button','raf-bv-favorite');
+   star.type='button';updateFavoriteButton(star,p);
+   star.addEventListener('click',()=>{
+    toggleFavorite(p);
+    if(state.category==='★ Favoritos'&&!isFavorite(p)){
+     render();
+     (root.querySelector('.raf-bv-favorite')||$('rafBvCategories').querySelector('[aria-pressed="true"]'))?.focus();
+    }else updateFavoriteButton(star,p);
+   });
+   actions.append(star,btn);card.append(info,actions);root.append(card);
   }
  }
  const app=$('app');
