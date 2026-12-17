@@ -83,6 +83,22 @@ const categories=['Todas','★ Favoritos',...new Set(phrases.map(p=>p[0]))],stat
 const FAVORITES_KEY='raf-prazo:balcao:favorites:v1';
 const phraseId=p=>JSON.stringify([p[0],p[1]]);
 const knownIds=new Set(phrases.map(phraseId));
+const ORDER_KEY='raf-prazo:balcao:order:v1';
+const phrasesById=new Map(phrases.map(p=>[phraseId(p),p]));
+function readOrder(){
+ let saved=[];
+ try{const data=JSON.parse(localStorage.getItem(ORDER_KEY));if(Array.isArray(data))saved=data}catch(_){}
+ return [...new Set([...saved.filter(id=>knownIds.has(id)),...knownIds])];
+}
+// Reorder only the visible slots; entries hidden by a search or category stay in place.
+function reorderVisible(order,visible,source,target){
+ const from=visible.indexOf(source),to=visible.indexOf(target);
+ if(from<0||to<0||from===to)return order;
+ const next=[...visible],visibleIds=new Set(visible);
+ next.splice(from,1);next.splice(to,0,source);
+ let index=0;
+ return order.map(id=>visibleIds.has(id)?next[index++]:id);
+}
 function readFavorites(){
  try{
   const saved=JSON.parse(localStorage.getItem(FAVORITES_KEY));
@@ -99,6 +115,7 @@ function init(){
  main.append(section);
  const $=id=>document.getElementById(id);
  const favorites=readFavorites();
+ let order=readOrder(),drag=null;
  const isFavorite=p=>favorites.has(phraseId(p));
  function toggleFavorite(p){
   const id=phraseId(p);
@@ -135,12 +152,109 @@ function init(){
    button.addEventListener('click',()=>{state.category=category;renderCats();render()});root.append(button);
   }
  }
+ function cards(){return [...$('rafBvList').querySelectorAll('.raf-bv-card')]}
+ function moveCard(source,target){
+  const items=cards(),visible=items.map(card=>card.dataset.phraseId);
+  const next=reorderVisible(order,visible,source.dataset.phraseId,target.dataset.phraseId);
+  if(next===order)return;
+  order=next;
+  const byId=new Map(items.map(card=>[card.dataset.phraseId,card]));
+  $('rafBvList').append(...order.filter(id=>byId.has(id)).map(id=>byId.get(id)));
+  let persisted=true;
+  try{localStorage.setItem(ORDER_KEY,JSON.stringify(order))}catch(_){persisted=false}
+  $('rafBvFeedback').textContent=persisted?'Ordem das mensagens salva.':'Ordem alterada apenas nesta sessão.';
+  source.querySelector('.raf-bv-grip')?.focus({preventScroll:true});
+ }
+ function targetAt(x,y){
+  const list=$('rafBvList'),bounds=list.getBoundingClientRect();
+  if(x<bounds.left||x>bounds.right||y<bounds.top||y>bounds.bottom)return null;
+  const hit=document.elementFromPoint(x,y)?.closest('.raf-bv-card');
+  if(hit&&list.contains(hit))return hit;
+  // Also allow releasing in the gaps of the responsive grid.
+  let closest=null,distance=Infinity;
+  for(const card of cards()){
+   const r=card.getBoundingClientRect();
+   const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom);
+   const d=dx*dx+dy*dy;
+   if(d<distance){closest=card;distance=d}
+  }
+  return closest;
+ }
+ function updateDrop(){
+  if(!drag?.active)return;
+  const target=targetAt(drag.x,drag.y);
+  if(target===drag.target)return;
+  drag.target?.classList.remove('is-drop-target');
+  drag.target=target;
+  if(target&&target!==drag.card)target.classList.add('is-drop-target');
+ }
+ function scrollDrag(){
+  if(!drag?.active)return;
+  const scroller=main.scrollHeight>main.clientHeight+1?main:null;
+  const rect=scroller?.getBoundingClientRect();
+  const top=Math.max(rect?.top??0,0),bottom=Math.min(rect?.bottom??window.innerHeight,window.innerHeight);
+  const edge=52;
+  let delta=0;
+  if(drag.y<top+edge)delta=-Math.min(18,(top+edge-drag.y)*.35);
+  else if(drag.y>bottom-edge)delta=Math.min(18,(drag.y-bottom+edge)*.35);
+  if(delta){if(scroller)scroller.scrollTop+=delta;else window.scrollBy(0,delta);updateDrop()}
+  drag.frame=requestAnimationFrame(scrollDrag);
+ }
+ function cancelDrag(){
+  if(!drag)return;
+  const current=drag;drag=null;
+  if(current.frame)cancelAnimationFrame(current.frame);
+  current.card.classList.remove('is-dragging');
+  current.target?.classList.remove('is-drop-target');
+  $('rafBvList').classList.remove('is-reordering');
+  if(current.handle.hasPointerCapture(current.pointerId))current.handle.releasePointerCapture(current.pointerId);
+ }
+ function wireGrip(handle,card){
+  handle.addEventListener('pointerdown',event=>{
+   if(event.button!==0||!event.isPrimary||cards().length<2)return;
+   cancelDrag();
+   drag={handle,card,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,target:null,active:false,frame:0};
+   handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener('pointermove',event=>{
+   if(!drag||drag.handle!==handle||drag.pointerId!==event.pointerId)return;
+   drag.x=event.clientX;drag.y=event.clientY;
+   if(!drag.active){
+    if(Math.hypot(drag.x-drag.startX,drag.y-drag.startY)<5)return;
+    drag.active=true;card.classList.add('is-dragging');$('rafBvList').classList.add('is-reordering');
+    drag.frame=requestAnimationFrame(scrollDrag);
+   }
+   event.preventDefault();updateDrop();
+  });
+  handle.addEventListener('pointerup',event=>{
+   if(!drag||drag.handle!==handle||drag.pointerId!==event.pointerId)return;
+   drag.x=event.clientX;drag.y=event.clientY;updateDrop();
+   const target=drag.active?drag.target:null;
+   cancelDrag();
+   if(target&&target!==card)moveCard(card,target);
+  });
+  const cancel=event=>{if(drag?.handle===handle&&drag.pointerId===event.pointerId)cancelDrag()};
+  handle.addEventListener('pointercancel',cancel);
+  handle.addEventListener('lostpointercapture',cancel);
+  handle.addEventListener('keydown',event=>{
+   if(event.key==='Escape'){cancelDrag();return}
+   const directions={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1};
+   if(!Object.hasOwn(directions,event.key))return;
+   event.preventDefault();
+   const items=cards(),target=items[items.indexOf(card)+directions[event.key]];
+   if(target)moveCard(card,target);
+  });
+ }
+ window.addEventListener('blur',cancelDrag);
+ window.addEventListener('keydown',event=>{if(event.key==='Escape')cancelDrag()});
  function render(){
-  const query=normal(state.query.trim()),filtered=phrases.filter(p=>(state.category==='Todas'||(state.category==='★ Favoritos'?isFavorite(p):p[0]===state.category))&&(!query||normal(p.join(' ')).includes(query)));
-  const root=$('rafBvList');root.replaceChildren();$('rafBvCount').textContent=filtered.length+' mensagens disponíveis';
+  cancelDrag();
+  const query=normal(state.query.trim()),filtered=order.map(id=>phrasesById.get(id)).filter(p=>(state.category==='Todas'||(state.category==='★ Favoritos'?isFavorite(p):p[0]===state.category))&&(!query||normal(p.join(' ')).includes(query)));
+  const root=$('rafBvList');root.replaceChildren();$('rafBvCount').textContent=filtered.length+' mensagens disponíveis'+(filtered.length>1?' · Arraste pelo ícone de pontos para organizar.':'');
   if(!filtered.length){root.append(create('p','raf-bv-empty',state.category==='★ Favoritos'&&!query?'Nenhuma mensagem favorita. Use a estrela nos cartões para adicionar.':'Nenhuma frase encontrada. Tente outra pesquisa.'));return}
   for(const p of filtered){
    const card=create('article','raf-bv-card'),info=create('div','raf-bv-card-body'),head=create('div','raf-bv-card-meta');
+   card.dataset.phraseId=phraseId(p);
    head.append(create('span','raf-bv-category-tag',p[0]),create('span','raf-bv-model-tag',p[3]==='base'?'Texto-base recuperado':'Modelo complementar'));
    info.append(head,create('h2','',p[1]),create('p','raf-bv-phrase',interpolated(p[2])));
    const btn=create('button','raf-bv-copy','Copiar');btn.type='button';btn.setAttribute('aria-label','Copiar frase: '+p[1]);
@@ -154,12 +268,18 @@ function init(){
      (root.querySelector('.raf-bv-favorite')||$('rafBvCategories').querySelector('[aria-pressed="true"]'))?.focus();
     }else updateFavoriteButton(star,p);
    });
-   actions.append(star,btn);card.append(info,actions);root.append(card);
+   const tools=create('div','raf-bv-card-tools'),grip=create('button','raf-bv-grip');
+   grip.type='button';
+   grip.title='Arraste para reorganizar (ou use as setas do teclado)';
+   grip.setAttribute('aria-label','Mover mensagem: '+p[1]+'. Arraste ou use as setas do teclado.');
+   grip.disabled=filtered.length<2;wireGrip(grip,card);
+   tools.append(grip,star);actions.append(tools,btn);card.append(info,actions);root.append(card);
   }
  }
  const app=$('app');
  function show(on,updateUrl){
   if(on)window.dispatchEvent(new CustomEvent('raf-prazo:section',{detail:{name:'balcao'}}));
+  if(!on)cancelDrag();
   app.classList.toggle('raf-bv-active',on);section.hidden=!on;
   nav.classList.toggle('active',on);$('navCalc')?.classList.toggle('active',!on);
   if(on){render();window.scrollTo(0,0)}

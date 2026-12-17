@@ -45,3 +45,8 @@ Abra o Raf-Prazo, clique no menu **Balcão Virtual — Atendimento**, procure a 
 ### Favoritos pessoais
 
 Clique na estrela vazia (☆) de qualquer mensagem para adicioná-la à aba **★ Favoritos**. Clique na estrela preenchida (★) para removê-la. Os favoritos iniciais são preservados até que sejam alterados. Somente identificadores dos modelos estáticos são salvos no navegador, sem gravar o número do processo ou o texto copiado. As escolhas não são sincronizadas entre dispositivos.
+
+
+### Ordenação personalizada
+
+Segure a alça de seis pontos de um cartão e solte sobre o cartão de destino. Também é possível focar a alça e usar as setas do teclado. A ordem é aplicada a todas as visualizações, incluindo Favoritos, e preserva os modelos ocultos pelo filtro. A preferência guarda somente identificadores de modelos no navegador e não é sincronizada entre dispositivos.

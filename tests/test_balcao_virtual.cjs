@@ -29,7 +29,7 @@ test('Opening rules are preserved in copyable text',()=>{
 });
 test('Pages retain main calculator and load Balcao page',()=>{
  for(const file of [html,template]){
-  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=5','assets/balcao-virtual.css?v=2'])assert.ok(file.includes(part),part);
+  for(const part of ['id="mainContent"','id="navBalcaoVirtual"','assets/balcao-virtual.js?v=6','assets/balcao-virtual.css?v=3'])assert.ok(file.includes(part),part);
   assert.ok(file.includes('function renderCalendar()'));
   assert.ok(file.includes('rafEmbeddedBase'));
  }
@@ -71,4 +71,28 @@ test('Favorite state preserves defaults, valid stored IDs, and removal of all de
  assert.ok(js.includes("star.addEventListener('click'"));
  assert.ok(js.includes("state.category==='★ Favoritos'?isFavorite(p)"));
  assert.ok(css.includes('.raf-bv-favorite[aria-pressed="true"]'));
+});
+
+test('Custom order restores saved IDs, adds new models and preserves hidden slots',()=>{
+ const marker="const create=(tag,cls,value)=>";
+ const source=js.replace(marker,"globalThis.__order={readOrder,reorderVisible,phraseId,phrases};\n"+marker);
+ let stored=null;
+ const sandbox={document:{readyState:'loading',addEventListener(){}},localStorage:{getItem:()=>stored}};
+ vm.runInNewContext(source,sandbox,{timeout:1500});
+ const {readOrder,reorderVisible,phraseId,phrases}=sandbox.__order;
+ const defaults=[...phrases].map(phraseId);
+ assert.deepEqual([...readOrder()],defaults);
+ const [a,b,c,d]=defaults;
+ stored=JSON.stringify([c,'removed-model',a,c]);
+ assert.deepEqual([...readOrder()],[c,a,...defaults.filter(id=>id!==c&&id!==a)]);
+ stored='broken';
+ assert.deepEqual([...readOrder()],defaults);
+ const order=[a,b,c,d],visible=[a,c,d];
+ assert.deepEqual([...reorderVisible(order,visible,d,a)],[d,b,a,c]);
+ assert.deepEqual([...reorderVisible(order,visible,a,d)],[c,b,d,a]);
+ assert.equal(reorderVisible(order,visible,b,d),order);
+ assert.equal(reorderVisible(order,visible,a,a),order);
+ assert.ok(js.includes("handle.addEventListener('pointerdown'"));
+ assert.ok(js.includes("handle.addEventListener('pointerup'"));
+ assert.ok(css.includes('.raf-bv-card.is-drop-target'));
 });
