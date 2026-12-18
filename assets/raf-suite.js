@@ -16,7 +16,7 @@ q.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=results.querySelect
 menu.onclick=()=>{const b=sidebar.classList.toggle('expanded');menu.setAttribute('aria-expanded',String(b))};
 function theme(){let light=false;try{light=localStorage.getItem(N.keys.theme)==='light'}catch{}document.body.classList.toggle('light',light);document.getElementById('theme').setAttribute('aria-pressed',String(light));document.getElementById('theme').textContent=light?'☀ Tema claro':'◐ Tema escuro'}
 document.getElementById('theme').onclick=()=>{try{localStorage.setItem(N.keys.theme,document.body.classList.contains('light')?'dark':'light');theme()}catch{document.body.classList.toggle('light')}};
-function updateAccount(){const signed=!!window.RAFAccount?.hasSession();account.textContent=signed?'Sair da conta RAF':'Entrar na conta RAF';account.onclick=signed?async e=>{e.preventDefault();if(confirm('Encerrar acesso RAF?')){await window.RAFAccount.logout();updateAccount()}}:null;account.href='login.html?next=suite.html'}
+function updateAccount(){const signed=!!window.RAFAccount?.hasSession();account.textContent=signed?'Sair da conta RAF':'Entrar na conta RAF';account.onclick=signed?async e=>{e.preventDefault();if(confirm('Deseja sair da conta RAF?')){await window.RAFAccount.logout();updateAccount()}}:null;account.href='login.html?next=suite.html'}
 window.addEventListener('raf-navigation-change',render);window.addEventListener('storage',()=>{render();theme();updateAccount()});window.addEventListener('raf-account-logout',updateAccount);window.addEventListener('raf-account-login',updateAccount);window.addEventListener('pageshow',()=>{updateAccount();render()});
 theme();updateAccount();render();
 })();

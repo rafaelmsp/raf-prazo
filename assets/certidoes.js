@@ -303,8 +303,8 @@
     }
     async function copyEdited() {
       const text = $('rafCertEditor').value.trim();
-      if (!text) { $('rafCertFeedback').textContent = 'O texto está vazio.'; return; }
-      if ((/\[[^\]]+\]|\bX{3,}\b|\bXX\/XX\/XXXX\b|\bindex\s*$/i.test(text)) && !window.confirm('Há campos, referências ou índices que podem não estar preenchidos. Revise o modelo. Deseja copiar mesmo assim?')) return;
+      if (!text) { $('rafCertFeedback').textContent = 'Preencha o texto da certidão antes de copiar.'; return; }
+      if ((/\[[^\]]+\]|\bX{3,}\b|\bXX\/XX\/XXXX\b|\bindex\s*$/i.test(text)) && !window.confirm('Confira os campos, as referências e os índices da certidão. Há informações possivelmente não preenchidas. Deseja copiar mesmo assim?')) return;
       let copied = false;
       try {
         if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); copied = true; }

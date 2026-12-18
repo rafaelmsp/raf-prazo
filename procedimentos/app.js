@@ -29,7 +29,7 @@ async function loadPrivate(){
  finally{if(token===loadToken)setBusy(false)}
 }
 function activate(){if(!autoAttempted&&document.documentElement.dataset.rafAuth==='ready'){autoAttempted=true;void loadPrivate()}}
-$('reloadPrivate').onclick=()=>{if(isPrivate&&!confirm('Recarregar a base compartilhada e descartar a consulta atual?'))return;void loadPrivate()};
+$('reloadPrivate').onclick=()=>{if(isPrivate&&!confirm('Deseja recarregar a base compartilhada? A consulta atual será descartada.'))return;void loadPrivate()};
 $('import').onchange=async()=>{if(accessBusy||document.documentElement.dataset.rafAuth!=='ready')return;const file=$('import').files[0],token=++loadToken;if(!file)return;setBusy(true);try{if(file.size>8*1024*1024)throw Error('Arquivo acima de 8 MB.');if(!await A.verifyMember())throw Error('Conta não autorizada.');const b=JSON.parse(await file.text());E.validate(b);if(token!==loadToken||!A.hasSession())return;baseMode='local';resetBase(b,true);$('access').open=false;status('Base local importada exclusivamente na memória desta sessão.');$('work').scrollIntoView({block:'start'})}catch(e){if(token===loadToken)status('Importação recusada: '+e.message)}finally{$('import').value='';if(token===loadToken)setBusy(false)}};
 function clearPrivate(){++loadToken;setBusy(false);resetBase(window.RAFProcedureDemo,false);$('import').value='';$('access').open=false;status('Base fechada nesta aba. Reabra pela sua conta RAF.')}
 $('clearPrivate').onclick=clearPrivate;$('lockPrivate').onclick=clearPrivate;

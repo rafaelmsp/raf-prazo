@@ -142,8 +142,8 @@ function init(){
    try{ok=document.execCommand('copy')}catch(_){}
    tmp.remove();
   }
-  if(ok){btn.textContent='✓ Copiado';btn.classList.add('is-copied');$('rafBvFeedback').textContent='Frase copiada. Confira os dados antes de enviar.'}
-  else{$('rafBvFeedback').textContent='Não foi possível copiar automaticamente. Selecione a frase para copiá-la.'}
+  if(ok){btn.textContent='✓ Copiado';btn.classList.add('is-copied');$('rafBvFeedback').textContent='Mensagem copiada. Confira os dados antes de enviá-la.'}
+  else{$('rafBvFeedback').textContent='Não foi possível copiar a mensagem. Selecione o texto e copie-o manualmente.'}
  }
  function renderCats(){
   const root=$('rafBvCategories');root.replaceChildren();

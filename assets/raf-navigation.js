@@ -4,20 +4,20 @@
 const root = new URL('../', document.currentScript.src);
 const categories=Object.freeze({todos:'Visão geral',favoritos:'Favoritos',recentes:'Últimos acessos',interno:'Área interna',publico:'Ferramentas públicas',externo:'Portais externos'});
 const defs=[
- ['pauta','RAF Pauta Pro','Conferir audiências e trabalhar na pauta.','interno','pauta.html?editar=1','calendar-check'],
- ['agenda','RAF Agenda','Expediente e organização da equipe.','interno','agenda.html','calendar'],
- ['auditoria','RAF Auditoria','Conferência processual e revisão.','interno','agenda.html?view=auditoria','check'],
- ['central','RAF Central Operacional','Acessar rotinas e integrações.','interno','central/','grid'],
- ['serventia','RAF Serventia','Mapa de funções e conhecimento.','interno','serventia/','network'],
- ['procedimentos','RAF Procedimentos','Consultar decisões e checklists.','interno','procedimentos/','list'],
- ['manual','Manual Operacional','Consultar documentação protegida.','interno','manual.html','book'],
- ['arquivo','Histórico de conferências','Localizar pautas arquivadas por data.','interno','agenda.html?history=1','archive'],
- ['balcao','RAF Balcão Virtual','Mensagens e atendimento.','publico','index.html#balcao-virtual','message'],
- ['certidoes','RAF Certidões','Modelos e textos de rotina.','publico','index.html#certidoes','file'],
- ['calc','RAF Prazo','Calculadora e calendário judicial.','publico','index.html?calc=1&raf=calc','calculator'],
- ['biblioteca','Biblioteca de prazos','Consultar prazos e fundamentos.','publico','prazos/','book'],
- ['pauta-publica','Pauta pública','Consultar pauta atual em modo leitura.','publico','pauta-publica.html','calendar'],
- ['acomp','Acompanhamento','Consultar acompanhamento da agenda.','publico','acompanhamento.html','list'],
+ ['pauta','RAF Pauta Pro','Conferir audiências, identificar pendências e organizar a pauta.','interno','pauta.html?editar=1','calendar-check'],
+ ['agenda','RAF Agenda','Consultar o expediente, as escalas e as tarefas da equipe.','interno','agenda.html','calendar'],
+ ['auditoria','RAF Auditoria','Revisar processos e identificar pendências.','interno','agenda.html?view=auditoria','check'],
+ ['central','RAF Central Operacional','Consultar orientações e atalhos da rotina cartorária.','interno','central/','grid'],
+ ['serventia','RAF Serventia','Consultar atribuições, atividades e referências da serventia.','interno','serventia/','network'],
+ ['procedimentos','RAF Procedimentos','Consultar fluxos, etapas e listas de conferência.','interno','procedimentos/','list'],
+ ['manual','Manual Operacional','Consultar o manual de rotinas cartorárias.','interno','manual.html','book'],
+ ['arquivo','Histórico de conferências','Localizar conferências anteriores por data.','interno','agenda.html?history=1','archive'],
+ ['balcao','RAF Balcão Virtual','Consultar mensagens padronizadas para atendimento virtual.','publico','index.html#balcao-virtual','message'],
+ ['certidoes','RAF Certidões','Elaborar certidões a partir de modelos padronizados.','publico','index.html#certidoes','file'],
+ ['calc','RAF Prazo','Calcular prazos e consultar o calendário judicial.','publico','index.html?calc=1&raf=calc','calculator'],
+ ['biblioteca','Biblioteca de prazos','Consultar prazos processuais e fundamentos legais.','publico','prazos/','book'],
+ ['pauta-publica','Pauta pública','Consultar a pauta atual, sem alterar registros.','publico','pauta-publica.html','calendar'],
+ ['acomp','Acompanhamento','Acompanhar o progresso das atividades compartilhadas.','publico','acompanhamento.html','list'],
  ['tjrj','TJRJ','Portal oficial do tribunal.','externo','https://www.tjrj.jus.br/','landmark'],
  ['pje','PJe TJRJ — 1º grau','Acesso ao processo judicial eletrônico.','externo','https://tjrj.pje.jus.br/1g/login.seam','scale'],
  ['teams','Microsoft Teams','Acessar o ambiente de comunicação.','externo','https://teams.microsoft.com/','video'],
@@ -70,9 +70,9 @@ window.RAFNavigation=Object.freeze({root,items,categories,catIcon,icon,keys,favo
 let dialog,query,list,filter='todos',launch,previous;
 function renderDrawer(){if(!dialog)return;const q=query.value.trim();list.replaceChildren();const c=current();function section(label,arr){if(!arr.length)return;const s=document.createElement('section');const h=document.createElement('h3');h.textContent=label;s.append(h);for(const i of arr){const a=anchor(i,'');a.className='raf-nav-row';a.append(icon(i.icon));const name=document.createElement('span');name.textContent=i.name;a.append(name);if(i.id===c){a.setAttribute('aria-current','page');const active=document.createElement('small');active.textContent='Atual';a.append(active)}else a.append(icon(i.cat==='externo'?'external':i.cat==='interno'?'lock':'arrow'));s.append(a)}list.append(s)}
 if(q)section('Resultados',search(q));else if(filter==='todos'){section('Relacionados', (related[c]||[]).map(id=>map.get(id)));section('Favoritos',select('favoritos'));for(const f of ['interno','publico','externo'])section(categories[f],select(f))}else section(categories[filter],select(filter));
-if(!list.childElementCount){const p=document.createElement('p');p.textContent='Nenhuma ferramenta encontrada.';list.append(p)}
+if(!list.childElementCount){const p=document.createElement('p');p.textContent='Nenhuma ferramenta encontrada. Tente outro termo de busca.';list.append(p)}
 dialog.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)))}
-function buildDrawer(){if(dialog)return;dialog=document.createElement('dialog');dialog.id='rafNavigationDialog';dialog.className='raf-navigation-dialog';dialog.setAttribute('aria-label','Navegar pelo RAF Suite');dialog.innerHTML='<div class="raf-nav-head"><div><strong>RAF Suite</strong><small id="rafNavContext"></small></div><button type="button" class="raf-nav-close" aria-label="Fechar navegação">×</button></div><div class="raf-nav-search"><input type="search" aria-label="Buscar sistema" placeholder="Buscar sistema ou portal..." autocomplete="off"><kbd>Ctrl K</kbd></div><div class="raf-nav-filters" aria-label="Categorias"></div><div class="raf-nav-list"></div><a class="raf-nav-hub">Abrir central completa <span aria-hidden="true">→</span></a>';document.body.append(dialog);query=dialog.querySelector('input');list=dialog.querySelector('.raf-nav-list');const filters=dialog.querySelector('.raf-nav-filters');for(const f of Object.keys(categories)){const b=document.createElement('button');b.type='button';b.dataset.filter=f;b.setAttribute('aria-pressed','false');b.textContent=({todos:'Todos',favoritos:'Favoritos',recentes:'Recentes',interno:'Internos',publico:'Públicos',externo:'Externos'})[f];b.onclick=()=>{filter=f;query.value='';renderDrawer()};filters.append(b)}
+function buildDrawer(){if(dialog)return;dialog=document.createElement('dialog');dialog.id='rafNavigationDialog';dialog.className='raf-navigation-dialog';dialog.setAttribute('aria-label','Navegar pelo RAF Suite');dialog.innerHTML='<div class="raf-nav-head"><div><strong>RAF Suite</strong><small id="rafNavContext"></small></div><button type="button" class="raf-nav-close" aria-label="Fechar navegação">×</button></div><div class="raf-nav-search"><input type="search" aria-label="Buscar sistema" placeholder="Buscar ferramenta, atividade ou portal..." autocomplete="off"><kbd>Ctrl K</kbd></div><div class="raf-nav-filters" aria-label="Categorias"></div><div class="raf-nav-list"></div><a class="raf-nav-hub">Abrir central completa <span aria-hidden="true">→</span></a>';document.body.append(dialog);query=dialog.querySelector('input');list=dialog.querySelector('.raf-nav-list');const filters=dialog.querySelector('.raf-nav-filters');for(const f of Object.keys(categories)){const b=document.createElement('button');b.type='button';b.dataset.filter=f;b.setAttribute('aria-pressed','false');b.textContent=({todos:'Todos',favoritos:'Favoritos',recentes:'Recentes',interno:'Internos',publico:'Públicos',externo:'Externos'})[f];b.onclick=()=>{filter=f;query.value='';renderDrawer()};filters.append(b)}
 dialog.querySelector('.raf-nav-hub').href=new URL('suite.html',root).href;dialog.querySelector('.raf-nav-close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{previous?.focus({preventScroll:true})});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});query.addEventListener('input',renderDrawer);query.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=list.querySelector('a');if(a){e.preventDefault();a.click()}}});window.addEventListener('raf-navigation-change',renderDrawer);window.addEventListener('storage',renderDrawer)}
 function open(){if(document.documentElement.dataset.rafAuth==='pending')return;buildDrawer();if(dialog.open)return;previous=document.activeElement;filter='todos';query.value='';dialog.querySelector('#rafNavContext').textContent=map.get(current())?.name||'Central de navegação';renderDrawer();dialog.showModal();query.focus()}
 function init(){if(pageIsSuite)return;const id=current();if(id)record(id);window.addEventListener('hashchange',()=>{const id=current();if(id)record(id)});

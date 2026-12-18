@@ -9,7 +9,7 @@ let busy=false;function lock(v){busy=v;for(const x of [email,pass,remember,enter
 async function authorize(){if(!await A.verifyMember()){await A.logout();throw Error('Esta conta não está autorizada no RAF Suite.')}location.replace(next())}
 show.onclick=()=>{const visible=pass.type==='password';pass.type=visible?'text':'password';show.textContent=visible?'Ocultar':'Mostrar';show.setAttribute('aria-pressed',String(visible))};
 $('rafLogin').onsubmit=async e=>{e.preventDefault();if(busy)return;lock(true);status.textContent='Verificando acesso…';try{await A.login(email.value.trim(),pass.value,remember.checked);await authorize()}catch(e){status.textContent=e.message;lock(false)}finally{pass.value='';pass.type='password';show.textContent='Mostrar';show.setAttribute('aria-pressed','false')}};
-if(q.get('reason')==='denied')status.textContent='Conta não autorizada.';
-else if(q.get('reason')==='verify')status.textContent='Não foi possível verificar a sessão. Entre novamente.';
+if(q.get('reason')==='denied')status.textContent='Esta conta não tem autorização para acessar a área restrita.';
+else if(q.get('reason')==='verify')status.textContent='Não foi possível verificar sua sessão. Entre novamente na conta RAF.';
 if(A.hasSession()&&!['logout','verify','denied'].includes(q.get('reason'))){lock(true);status.textContent='Restaurando sessão…';void authorize().catch(e=>{status.textContent=e.message;lock(false)})}
 })();
