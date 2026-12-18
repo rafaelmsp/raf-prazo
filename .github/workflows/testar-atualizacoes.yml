@@ -46,6 +46,7 @@ jobs:
           node --test tests/test_balcao_virtual.cjs
           node --test tests/test_certidoes.cjs
           node --test tests/test_ux_premium.cjs
+          node --test tests/test_raf_navigation.cjs
           node --test tests/test_manual_2jec.cjs
       - name: Testes Python
         run: python -m unittest discover -s tests -p 'test_*.py' -v
