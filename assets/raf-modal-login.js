@@ -35,7 +35,7 @@ document.addEventListener('click',e=>{
  if(Object.hasOwn(routes,key)){target=safePath(routes[key]);label=labels[key]}
  else if(t.id==='rafPublicLogin'){e.preventDefault();e.stopImmediatePropagation();void open(null,null,t);return}
  else if(t instanceof HTMLAnchorElement){target=safePath(t.href);if(target){const u=new URL(target);key=protectedPaths.get(u.pathname.slice(root.pathname.length));label=labels[key]}}
- if(!target)return;e.preventDefault();e.stopImmediatePropagation();void open(target,label,t,key==='pauta'&&t.id!=='rafPautaEdit')
+ if(!target)return;e.preventDefault();e.stopImmediatePropagation();void open(target,label,t,key==='pauta'&&t.id!=='rafPautaEdit'&&new URL(target).searchParams.get('editar')!=='1')
 },true);
 window.RAFLoginModal=Object.freeze({open:(route,label,publicPauta=false)=>open(safePath(route),label,document.activeElement,publicPauta)});
 })();
