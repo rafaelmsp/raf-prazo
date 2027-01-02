@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "version": "660e5d1857ad",
-  "generated_at": "2027-01-02T09:05:09+00:00",
-  "last_checked_at": "2027-01-02T09:05:09+00:00",
+  "generated_at": "2027-01-02T16:54:21+00:00",
+  "last_checked_at": "2027-01-02T16:54:21+00:00",
   "coverage": {
     "national_years": [
       2026,
@@ -25,7 +25,7 @@
     "failed": [],
     "tjrj": "discovery_only",
     "tjrj_collector_status": "ok",
-    "tjrj_collector_at": "2027-01-02T09:04:24+00:00",
+    "tjrj_collector_at": "2027-01-02T16:53:49+00:00",
     "tjrj_sources_checked": 9,
     "tjrj_sources_success": 9,
     "tjrj_pending": 9,
@@ -1421,7 +1421,7 @@
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
       "content_changed_at": "2026-12-23T17:14:00+00:00",
-      "last_seen_at": "2027-01-02T09:04:24+00:00",
+      "last_seen_at": "2027-01-02T16:53:49+00:00",
       "source_hash_sha256": "f3f6cdf9ca8fb88ea7cc44017820f331b2d07e28c4e845f82fe29e7db549f623",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
@@ -1465,7 +1465,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "Neste ano, a comemoração do Dia do Servidor Público foi transferida para 30 de outubro, sexta-feira, quando haverá ponto facultativo, com suspensão das atividades e dos prazos processuais.",
             "source_url": "https://portaltj.tjrj.jus.br/web/portal-conhecimento/noticias/noticia/-/visualizar-conteudo/5736540/406979295",
-            "source_hash_sha256": "afb36068cabbd55ef83d7b4c40aa78d185f57c2b839fe930788be2aefd0f18e9",
+            "source_hash_sha256": "0d81232546ab00a82fed5dc0680b19604352a3d888d18d8e8404e463db0f749a",
             "status": "pending_review",
             "verified": false,
             "applies_to_deadlines": false,
@@ -1482,9 +1482,9 @@
       "excerpt": "úblico foi transferida para 30 de outubro, sexta-feira, quando haverá ponto facultativo, com suspensão das atividades e dos prazos processuais. A mudança, prevista no Aviso nº 290/2026 , ocorre em razão do Decreto nº 50.525, de 13 de outubro de 2026 . MCR Voltar Oculto Tribunal de Justiça do Estado do Rio de Janeiro Secretaria-Geral de Gestão do Conhecimento | SGCON Dom Manuel, nº 29 | Centro | CEP 20010",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2027-01-02T09:04:24+00:00",
-      "last_seen_at": "2027-01-02T09:04:24+00:00",
-      "source_hash_sha256": "afb36068cabbd55ef83d7b4c40aa78d185f57c2b839fe930788be2aefd0f18e9",
+      "content_changed_at": "2027-01-02T16:53:49+00:00",
+      "last_seen_at": "2027-01-02T16:53:49+00:00",
+      "source_hash_sha256": "0d81232546ab00a82fed5dc0680b19604352a3d888d18d8e8404e463db0f749a",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -1637,7 +1637,7 @@
       "stale": false,
       "first_seen_at": "2026-10-17T08:11:27+00:00",
       "content_changed_at": "2026-12-07T16:35:11+00:00",
-      "last_seen_at": "2027-01-02T09:04:24+00:00",
+      "last_seen_at": "2027-01-02T16:53:49+00:00",
       "source_hash_sha256": "9add142af0379aecacf25def5e4aab50d30255c7ba481a0b72956464514a3763",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
@@ -1669,9 +1669,9 @@
       "excerpt": "Feriados locais e suspensão de prazos - Portal do Conhecimento - Tribunal de Justiça do Estado do Rio de Janeiro Pular para o Conteúdo principal skip-to-content Autofit Section Close button Busca no site Icone de Login Intranet Webmail Abrir menu mobile Autofit Section Topo Conteudo do titulo Consulta Processual Busca Avançada Num.",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2027-01-02T09:04:24+00:00",
-      "last_seen_at": "2027-01-02T09:04:24+00:00",
-      "source_hash_sha256": "d8ee3ce1eb393e7ccfb58ec69f9f7522126c0de028b97648b30f7aa27aabcdca",
+      "content_changed_at": "2027-01-02T16:53:49+00:00",
+      "last_seen_at": "2027-01-02T16:53:49+00:00",
+      "source_hash_sha256": "1e05b67846e5f4a9ce6d8b7b15eced7c6e808e21615db203649f72d09490c0b2",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -1702,9 +1702,9 @@
       "excerpt": "Feriados locais e suspensão de prazos - Portal do Conhecimento - Tribunal de Justiça do Estado do Rio de Janeiro Pular para o Conteúdo principal skip-to-content Autofit Section Close button Busca no site Icone de Login Intranet Webmail Abrir menu mobile Autofit Section Topo Conteudo do titulo Consulta Processual Busca Avançada Num.",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2027-01-02T09:04:24+00:00",
-      "last_seen_at": "2027-01-02T09:04:24+00:00",
-      "source_hash_sha256": "6bb7061c42cc6fd023894a9f9320a716972633da75d008d74ae6f6ace08daafb",
+      "content_changed_at": "2027-01-02T16:53:49+00:00",
+      "last_seen_at": "2027-01-02T16:53:49+00:00",
+      "source_hash_sha256": "34bb550d12a4c11f1219f0189951c13ca4ed0d43d5a2b10c39b3b6bfbc3d4cad",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -1747,7 +1747,7 @@
             "has_possible_exceptions": false,
             "evidence_excerpt": "Neste ano, a comemoração do Dia do Servidor Público foi transferida para 30 de outubro, sexta-feira, quando haverá ponto facultativo, com suspensão das atividades e dos prazos processuais.",
             "source_url": "https://www.tjrj.jus.br/web/portal-conhecimento/noticias/noticia/-/visualizar-conteudo/5736540/406979295",
-            "source_hash_sha256": "93527f4d6d01049629aadab302a58d7fd9a7bfd116d762625dad287fa0c43567",
+            "source_hash_sha256": "528ca17933f056d347be61736ddc28d7e50f18fe30928a5b1a00e3c95ea70eb4",
             "status": "pending_review",
             "verified": false,
             "applies_to_deadlines": false,
@@ -1764,9 +1764,9 @@
       "excerpt": "úblico foi transferida para 30 de outubro, sexta-feira, quando haverá ponto facultativo, com suspensão das atividades e dos prazos processuais. A mudança, prevista no Aviso nº 290/2026 , ocorre em razão do Decreto nº 50.525, de 13 de outubro de 2026 . MCR Voltar Oculto Tribunal de Justiça do Estado do Rio de Janeiro Secretaria-Geral de Gestão do Conhecimento | SGCON Dom Manuel, nº 29 | Centro | CEP 20010",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2027-01-02T09:04:24+00:00",
-      "last_seen_at": "2027-01-02T09:04:24+00:00",
-      "source_hash_sha256": "93527f4d6d01049629aadab302a58d7fd9a7bfd116d762625dad287fa0c43567",
+      "content_changed_at": "2027-01-02T16:53:49+00:00",
+      "last_seen_at": "2027-01-02T16:53:49+00:00",
+      "source_hash_sha256": "528ca17933f056d347be61736ddc28d7e50f18fe30928a5b1a00e3c95ea70eb4",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -2063,7 +2063,7 @@
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
       "content_changed_at": "2026-12-23T17:14:00+00:00",
-      "last_seen_at": "2027-01-02T09:04:24+00:00",
+      "last_seen_at": "2027-01-02T16:53:49+00:00",
       "source_hash_sha256": "f3f6cdf9ca8fb88ea7cc44017820f331b2d07e28c4e845f82fe29e7db549f623",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
@@ -2097,9 +2097,9 @@
       "excerpt": "Feriados Locais e Suspensão de Prazos - Portal do Conhecimento - Tribunal de Justiça do Estado do Rio de Janeiro Pular para o Conteúdo principal skip-to-content Autofit Section Close button Busca no site Icone de Login Intranet Webmail Abrir menu mobile Autofit Section Topo Conteudo do titulo Consulta Processual Busca Avançada Num.",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2027-01-02T09:04:24+00:00",
-      "last_seen_at": "2027-01-02T09:04:24+00:00",
-      "source_hash_sha256": "991ec214e06fa5e955c3165a4751bac0f31b01f30a759002a174c88225f52d4e",
+      "content_changed_at": "2027-01-02T16:53:49+00:00",
+      "last_seen_at": "2027-01-02T16:53:49+00:00",
+      "source_hash_sha256": "0a56b28118a0919b3d189d96a4a0c327f9e95133e1f2602d0dbb59f7ed4d9469",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     },
     {
@@ -2132,9 +2132,9 @@
       "excerpt": "Feriados Locais e Suspensão de Prazos - Portal do Conhecimento - Tribunal de Justiça do Estado do Rio de Janeiro Pular para o Conteúdo principal skip-to-content Autofit Section Close button Busca no site Icone de Login Intranet Webmail Abrir menu mobile Autofit Section Topo Conteudo do titulo Consulta Processual Busca Avançada Num.",
       "stale": false,
       "first_seen_at": "2026-10-17T05:48:49+00:00",
-      "content_changed_at": "2027-01-02T09:04:24+00:00",
-      "last_seen_at": "2027-01-02T09:04:24+00:00",
-      "source_hash_sha256": "043aa10f34e0c38b402da1f5e5c4718300acb52efa91b46eb7b87a83e4e34515",
+      "content_changed_at": "2027-01-02T16:53:49+00:00",
+      "last_seen_at": "2027-01-02T16:53:49+00:00",
+      "source_hash_sha256": "e8a3a8ec2b09964be784b4893f4aa7522bd7fd098557f49c70ec014d04b61ff7",
       "reason": "Documento encontrado, nao interpretado juridicamente; NAO interfere na contagem."
     }
   ],
@@ -2470,7 +2470,7 @@
       "url": "https://www.tjrj.jus.br/documents/d/portal-conhecimento/suspensao-prazos-1a-e-2a-instancia_2026_seesc",
       "kind": "official",
       "status": "ok",
-      "checked_at": "2027-01-02T09:04:24+00:00",
+      "checked_at": "2027-01-02T16:53:49+00:00",
       "note": "Coleta automatizada apenas para descoberta; nenhum ato do tribunal e aplicado sem revisao juridica."
     },
     {
